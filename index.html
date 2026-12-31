@@ -459,6 +459,7 @@
       <button class="btn btn-sm" data-preset="lane_taipei">車道大牌：台北 ↓ (2×2)</button>
       <button class="btn btn-sm" data-preset="exit_dounan">出口牌：240 斗南 (2×2)</button>
       <button class="btn btn-sm" data-preset="interchange_yunlin">系統預告：243 雲林系統 (3×2)</button>
+      <button class="btn btn-sm" data-preset="street_central">市區路名：中央大道 (2×1)</button>
       <button class="btn btn-sm" data-preset="highway_composite_2">雙地名複合牌 (3×2)</button>
       <button class="btn btn-sm" data-preset="arrow_green">方向箭頭 (2×1)</button>
       <button class="btn btn-sm" data-preset="confirm_dist">里程確認牌 (2×2)</button>
@@ -600,6 +601,11 @@
       { key: 'yellow', label: '省道黃', hex: PAL.yellow },
     ];
 
+    const STREET_BG_CHOICES = [
+      ...BG_CHOICES,
+      { key: 'red', label: '幹道紅', hex: PAL.red },
+    ];
+
     const SHIELD_COLORS = [
       { key: 'none', label: '無徽章' },
       { key: 'green', label: '綠盾 (高速 E)' },
@@ -629,6 +635,7 @@
       { id: 'lane_overhead', name: '車道方向大牌 (並排用)', sub: '大字地名＋英文＋下方大箭頭', defaultTiles: [2, 2] },
       { id: 'exit_board', name: '出口牌 (黃頂標＋EXIT)', sub: '交流道編號＋出口 EXIT＋箭頭', defaultTiles: [2, 2] },
       { id: 'interchange_advance', name: '交流道／系統出口預告', sub: '右上黃頂標＋雙地名＋出口距離', defaultTiles: [3, 2] },
+      { id: 'street_name', name: '市區路名牌', sub: '置中路名＋四方向箭頭選配', defaultTiles: [2, 1] },
       { id: 'highway_composite', name: '高速公路複合牌', sub: '多地名＋箭頭＋路線徽章', defaultTiles: [3, 2] },
       { id: 'highway_exit', name: '高速匝道分叉牌', sub: '出口分叉預告 / 匝道口指示', defaultTiles: [2, 1] },
       { id: 'junction_diagram', name: '路口分叉圖示牌', sub: '十字 / T字 / 圓環方向預告', defaultTiles: [2, 2] },
@@ -675,6 +682,18 @@
         title: '出  口',
         subtitle: 'EXIT',
         arrow: 'up_right',
+      },
+
+      // 0d) street_name (市區路名牌：置中路名＋四方向選配箭頭)
+      street: {
+        bg: 'green',
+        title: '中央大道',
+        subtitle: '',
+        arrowStyle: 'triangle', // 'triangle' (實心三角) | 'shaft' (帶柄箭頭)
+        arrowUp: true,
+        arrowDown: true,
+        arrowLeft: false,
+        arrowRight: false,
       },
 
       // 0c) interchange_advance (右上黃頂標＋方向/盾牌＋雙地名＋出口距離)
@@ -1069,6 +1088,7 @@
       if (tpl === 'lane_overhead') renderLaneOverhead(ctx, W, H);
       else if (tpl === 'exit_board') renderExitBoard(ctx, W, H);
       else if (tpl === 'interchange_advance') renderInterchangeAdvance(ctx, W, H);
+      else if (tpl === 'street_name') renderStreetName(ctx, W, H);
       else if (tpl === 'highway_composite') renderHighwayComposite(ctx, W, H);
       else if (tpl === 'highway_exit') renderHighwayExit(ctx, W, H);
       else if (tpl === 'junction_diagram') renderJunctionDiagram(ctx, W, H);
@@ -1397,6 +1417,88 @@
         } else if (cfg.bottomMode === 'arrow') {
           drawDirectionArrowIcon(ctx, cx, r3Cy, Math.min(botH * 0.94, 42), cfg.bottomArrow, box.fg);
         }
+      }
+    }
+
+    // 0d) Street Name Sign (市區路名牌：路名置中＋四方向選配箭頭)
+    function drawStreetArrow(ctx, cx, cy, dir, size, style, color) {
+      if (style === 'shaft') {
+        drawDirectionArrowIcon(ctx, cx, cy, size, dir, color);
+        return;
+      }
+      // 實心等腰三角箭頭 (▲ ▼ ◀ ▶)
+      const h = size * 0.42;
+      const w = size * 0.62;
+      let pts;
+      if (dir === 'up') {
+        pts = [[cx, cy - h], [cx + w, cy + h], [cx - w, cy + h]];
+      } else if (dir === 'down') {
+        pts = [[cx, cy + h], [cx + w, cy - h], [cx - w, cy - h]];
+      } else if (dir === 'left') {
+        pts = [[cx - h, cy], [cx + h, cy - w], [cx + h, cy + w]];
+      } else {
+        pts = [[cx + h, cy], [cx - h, cy - w], [cx - h, cy + w]];
+      }
+      fillPoly(ctx, pts, color);
+    }
+
+    function renderStreetName(ctx, W, H) {
+      const cfg = state.street;
+      const inner = drawRectBoard(ctx, W, H, cfg.bg, 2.5, 4.0);
+      const { x: ix, y: iy, w: iw, h: ih, fg } = inner;
+
+      const hasUp = !!cfg.arrowUp;
+      const hasDown = !!cfg.arrowDown;
+      const hasLeft = !!cfg.arrowLeft;
+      const hasRight = !!cfg.arrowRight;
+
+      // 依牌面尺寸保留四方向箭頭區域，確保各格數比例皆不擠壓文字
+      const vBand = Math.min(ih * 0.23, Math.max(20, ih * 0.21));
+      const hBand = Math.min(iw * 0.20, Math.max(22, ih * 0.28));
+
+      const topZone = hasUp ? vBand : 0;
+      const botZone = hasDown ? vBand : 0;
+      const leftZone = hasLeft ? hBand : 0;
+      const rightZone = hasRight ? hBand : 0;
+
+      // 文字安全區（左右／上下箭頭未開啟時自動擴展並視覺置中）
+      const padX = Math.max(8, iw * 0.035);
+      const padY = Math.max(5, ih * 0.04);
+      const tx0 = ix + leftZone + padX;
+      const tx1 = ix + iw - rightZone - padX;
+      const ty0 = iy + topZone + padY;
+      const ty1 = iy + ih - botZone - padY;
+      const tcx = (tx0 + tx1) / 2;
+      const tcy = (ty0 + ty1) / 2;
+      const tw = Math.max(16, tx1 - tx0);
+      const th = Math.max(16, ty1 - ty0);
+
+      // 繪製四方向選配箭頭（對齊文字中心軸）
+      const isShaft = cfg.arrowStyle === 'shaft';
+      const vArrowSize = isShaft ? vBand * 0.86 : vBand * 0.72;
+      const hArrowSize = isShaft ? Math.min(hBand * 0.84, ih * 0.42) : Math.min(hBand * 0.64, ih * 0.34);
+
+      if (hasUp) {
+        drawStreetArrow(ctx, tcx, iy + topZone * 0.56, 'up', vArrowSize, cfg.arrowStyle, fg);
+      }
+      if (hasDown) {
+        drawStreetArrow(ctx, tcx, iy + ih - botZone * 0.56, 'down', vArrowSize, cfg.arrowStyle, fg);
+      }
+      if (hasLeft) {
+        drawStreetArrow(ctx, ix + leftZone * 0.56, tcy, 'left', hArrowSize, cfg.arrowStyle, fg);
+      }
+      if (hasRight) {
+        drawStreetArrow(ctx, ix + iw - rightZone * 0.56, tcy, 'right', hArrowSize, cfg.arrowStyle, fg);
+      }
+
+      // 繪製置中路名與選填英文副標
+      const title = cfg.title.trim();
+      const subtitle = cfg.subtitle.trim();
+      if (subtitle) {
+        drawFitText(ctx, title, tcx, ty0 + th * 0.37, th * 0.48, fg, 'center', tw);
+        drawFitText(ctx, subtitle, tcx, ty0 + th * 0.79, th * 0.23, fg, 'center', tw);
+      } else {
+        drawFitText(ctx, title, tcx, tcy + th * 0.02, th * 0.66, fg, 'center', tw);
       }
     }
 
@@ -2188,8 +2290,8 @@
       return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
-    function colorPillsHTML(currentKey, attrName) {
-      return `<div class="color-pills">${BG_CHOICES.map(c => `
+    function colorPillsHTML(currentKey, attrName, choices = BG_CHOICES) {
+      return `<div class="color-pills">${choices.map(c => `
         <button type="button" class="color-pill ${c.key === currentKey ? 'active' : ''}" data-${attrName}="${c.key}">
           <span class="swatch" style="background:${c.hex}"></span>${c.label}
         </button>
@@ -2203,6 +2305,78 @@
     function renderDynamicOptions() {
       const el = document.getElementById('dynamicOptions');
       const tpl = state.template;
+
+      if (tpl === 'street_name') {
+        const cfg = state.street;
+        el.innerHTML = `
+          <div class="section-title">3. 市區路名牌設定</div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'st-bg', STREET_BG_CHOICES)}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">路名主標題<input type="text" id="stTitle" value="${esc(cfg.title)}" placeholder="例：中央大道" /></label>
+            <label class="field">英文副標（選填，留空隱藏）<input type="text" id="stSub" value="${esc(cfg.subtitle)}" placeholder="例：Zhongyang Blvd." /></label>
+          </div>
+          <div class="field-row single">
+            <label class="field">
+              箭頭樣式
+              <select id="stArrowStyle">
+                <option value="triangle" ${cfg.arrowStyle === 'triangle' ? 'selected' : ''}>實心三角（▲ ▼ ◀ ▶，台灣路名牌風）</option>
+                <option value="shaft" ${cfg.arrowStyle === 'shaft' ? 'selected' : ''}>帶柄方向箭頭（↑ ↓ ← →）</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row single">
+            <div class="field">
+              <span>四方向箭頭選配（可自由複選）</span>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;">
+                <label class="checkbox-row" style="justify-content:center;padding:6px;border:1px solid #30363d;border-radius:6px;background:${cfg.arrowUp ? '#1f3a2e' : '#0d1117'};">
+                  <input type="checkbox" id="stArrowUp" ${cfg.arrowUp ? 'checked' : ''} /> ↑ 上
+                </label>
+                <label class="checkbox-row" style="justify-content:center;padding:6px;border:1px solid #30363d;border-radius:6px;background:${cfg.arrowDown ? '#1f3a2e' : '#0d1117'};">
+                  <input type="checkbox" id="stArrowDown" ${cfg.arrowDown ? 'checked' : ''} /> ↓ 下
+                </label>
+                <label class="checkbox-row" style="justify-content:center;padding:6px;border:1px solid #30363d;border-radius:6px;background:${cfg.arrowLeft ? '#1f3a2e' : '#0d1117'};">
+                  <input type="checkbox" id="stArrowLeft" ${cfg.arrowLeft ? 'checked' : ''} /> ← 左
+                </label>
+                <label class="checkbox-row" style="justify-content:center;padding:6px;border:1px solid #30363d;border-radius:6px;background:${cfg.arrowRight ? '#1f3a2e' : '#0d1117'};">
+                  <input type="checkbox" id="stArrowRight" ${cfg.arrowRight ? 'checked' : ''} /> → 右
+                </label>
+              </div>
+              <div class="tile-quick" style="margin-top:6px;">
+                <button type="button" class="chip" data-st-arrows="ud">上下 ↕</button>
+                <button type="button" class="chip" data-st-arrows="lr">左右 ↔</button>
+                <button type="button" class="chip" data-st-arrows="all">四方向 ✛</button>
+                <button type="button" class="chip" data-st-arrows="none">無箭頭</button>
+              </div>
+            </div>
+          </div>
+        `;
+        el.querySelectorAll('[data-st-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.stBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#stTitle', v => cfg.title = v);
+        bindInput('#stSub', v => cfg.subtitle = v);
+        bindInput('#stArrowStyle', v => cfg.arrowStyle = v);
+        const wireArrow = (sel, key) => {
+          el.querySelector(sel).addEventListener('change', e => {
+            cfg[key] = e.target.checked; renderDynamicOptions(); updatePreview();
+          });
+        };
+        wireArrow('#stArrowUp', 'arrowUp');
+        wireArrow('#stArrowDown', 'arrowDown');
+        wireArrow('#stArrowLeft', 'arrowLeft');
+        wireArrow('#stArrowRight', 'arrowRight');
+        el.querySelectorAll('[data-st-arrows]').forEach(b => b.addEventListener('click', () => {
+          const mode = b.dataset.stArrows;
+          cfg.arrowUp = (mode === 'ud' || mode === 'all');
+          cfg.arrowDown = (mode === 'ud' || mode === 'all');
+          cfg.arrowLeft = (mode === 'lr' || mode === 'all');
+          cfg.arrowRight = (mode === 'lr' || mode === 'all');
+          renderDynamicOptions(); updatePreview();
+        }));
+        return;
+      }
 
       if (tpl === 'highway_composite') {
         const cfg = state.comp;
@@ -2846,6 +3020,20 @@
           distanceNum: '2', bottomRightZh: '公  里', bottomRightEn: 'km', bottomArrow: 'up_right',
         };
         document.getElementById('fileName').value = '243雲林系統_出口預告_3x2';
+      } else if (name === 'street_central') {
+        state.template = 'street_name';
+        state.tilesW = 2; state.tilesH = 1;
+        state.street = {
+          bg: 'green',
+          title: '中央大道',
+          subtitle: '',
+          arrowStyle: 'triangle',
+          arrowUp: true,
+          arrowDown: true,
+          arrowLeft: false,
+          arrowRight: false,
+        };
+        document.getElementById('fileName').value = '市區路名_中央大道_2x1';
       } else if (name === 'highway_composite_2') {
         state.template = 'highway_composite';
         state.tilesW = 3; state.tilesH = 2;
