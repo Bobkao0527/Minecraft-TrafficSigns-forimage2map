@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft 維也納公約交通標誌 — 自訂文字路牌編輯器</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='10' fill='%23007A3D' stroke='%23F5F5F2' stroke-width='4'/%3E%3Cpath d='M32 14 L48 32 H38 V50 H26 V32 H16 Z' fill='%23F5F5F2'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0f1318;
+      --panel: #171d24;
+      --panel-2: #1f2731;
+      --border: #2c3744;
+      --text: #eef2f6;
+      --muted: #93a1b2;
+      --accent: #2ea043;
+      --accent-hover: #3fb950;
+      --blue: #2f81f7;
+      --danger: #e5534b;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    header {
+      background: #12171e;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: #007A3D;
+      border: 2px solid #F5F5F2;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #F5F5F2;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #293442; border-color: #415165; }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-primary { background: var(--accent); border-color: #2ea043; color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-blue { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+    .btn-blue:hover { background: #388bfd; border-color: #388bfd; }
+    .btn-danger { background: transparent; border-color: #5b2828; color: #f8817b; }
+    .btn-danger:hover { background: #3b1c1d; border-color: var(--danger); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      min-height: calc(100vh - 67px);
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .preview-pane {
+        position: static !important;
+        height: auto !important;
+        order: -1;
+        border-left: none !important;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .controls-pane {
+      background: var(--panel);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .tpl-btn {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #171d24;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tpl-btn:hover { border-color: #4f637a; background: #1d2530; }
+    .tpl-btn.active {
+      border-color: #3fb950;
+      background: rgba(46, 160, 67, 0.16);
+      box-shadow: inset 0 0 0 1px rgba(63, 185, 80, 0.4);
+    }
+
+    .tpl-btn .tpl-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tpl-btn .tpl-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-row.three { grid-template-columns: repeat(3, 1fr); }
+    .field-row.single { grid-template-columns: 1fr; }
+    .field-row:last-child { margin-bottom: 0; }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: #c9d4e0;
+    }
+
+    label.field span.hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: #12171e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3fb950;
+    }
+
+    .tile-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #141920;
+      color: #c9d4e0;
+      cursor: pointer;
+    }
+
+    .chip:hover { border-color: #55687f; }
+    .chip.active { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+    .color-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .color-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #12171e;
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .color-pill.active {
+      border-color: #3fb950;
+      background: rgba(63, 185, 80, 0.16);
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: inline-block;
+    }
+
+    .item-card {
+      background: #151b22;
+      border: 1px solid #2b3644;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .item-card:last-child { margin-bottom: 0; }
+
+    .item-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d6e0ea;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #d6e0ea;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input { width: 15px; height: 15px; accent-color: #3fb950; }
+
+    /* Right Preview Pane */
+    .preview-pane {
+      position: sticky;
+      top: 0;
+      height: calc(100vh - 67px);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      background: #0d1116;
+    }
+
+    .preview-toolbar {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #131820;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #1e2733;
+      border: 1px solid var(--border);
+      color: #d0dce8;
+    }
+
+    .preview-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .stage-checker {
+      background-image:
+        linear-gradient(45deg, #1b222b 25%, transparent 25%),
+        linear-gradient(-45deg, #1b222b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1b222b 75%),
+        linear-gradient(-45deg, transparent 75%, #1b222b 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: #13181f;
+    }
+
+    .stage-dark { background: #0c1015; }
+    .stage-sky { background: linear-gradient(180deg, #5d9cec 0%, #9ec8f8 100%); }
+
+    .canvas-wrapper {
+      position: relative;
+      display: inline-flex;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    #previewCanvas {
+      display: block;
+      image-rendering: pixelated;
+      max-width: 100%;
+      max-height: calc(100vh - 250px);
+      width: auto;
+      height: auto;
+    }
+
+    #gridOverlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .preview-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: #131820;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .download-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filename-input {
+      width: 220px !important;
+      padding: 7px 10px !important;
+    }
+
+    .tip-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">G</div>
+      <div>
+        <h1>Minecraft 維也納公約路牌編輯器</h1>
+        <p>專為 image2map（128×128 拼圖格數）設計 · 4× 超採樣＋硬邊透明去背</p>
+      </div>
+    </div>
+    <div class="preset-bar">
+      <span class="preset-label">快速範例：</span>
+      <button class="btn btn-sm" data-preset="lane_taipei">車道大牌：台北 ↓ (2×2)</button>
+      <button class="btn btn-sm" data-preset="exit_dounan">出口牌：240 斗南 (2×2)</button>
+      <button class="btn btn-sm" data-preset="interchange_yunlin">系統預告：243 雲林系統 (3×2)</button>
+      <button class="btn btn-sm" data-preset="highway_composite_2">雙地名複合牌 (3×2)</button>
+      <button class="btn btn-sm" data-preset="arrow_green">方向箭頭 (2×1)</button>
+      <button class="btn btn-sm" data-preset="confirm_dist">里程確認牌 (2×2)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left Controls -->
+    <aside class="controls-pane">
+      <!-- 1. Template Picker -->
+      <div class="section">
+        <div class="section-title">1. 選擇路牌類型</div>
+        <div class="template-grid" id="templateGrid"></div>
+      </div>
+
+      <!-- 2. Tile Size / Canvas Grid -->
+      <div class="section">
+        <div class="section-title">
+          <span>2. 拼接格數（每塊正方形 128×128）</span>
+          <span id="pixelSummary" style="color:#7ee787;font-weight:700;"></span>
+        </div>
+        <div class="field-row three">
+          <label class="field">
+            寬度格數 (W)
+            <input type="number" id="tilesW" min="1" max="8" value="3" />
+          </label>
+          <label class="field">
+            高度格數 (H)
+            <input type="number" id="tilesH" min="1" max="6" value="2" />
+          </label>
+          <label class="field">
+            單格解析度
+            <select id="tileSize">
+              <option value="128" selected>128 px (標準)</option>
+              <option value="64">64 px</option>
+            </select>
+          </label>
+        </div>
+        <div class="tile-quick" id="tileQuick">
+          <button class="chip" data-w="1" data-h="1">1×1</button>
+          <button class="chip" data-w="2" data-h="1">2×1</button>
+          <button class="chip" data-w="3" data-h="1">3×1</button>
+          <button class="chip" data-w="4" data-h="1">4×1</button>
+          <button class="chip" data-w="2" data-h="2">2×2</button>
+          <button class="chip" data-w="3" data-h="2">3×2</button>
+          <button class="chip" data-w="4" data-h="2">4×2</button>
+          <button class="chip" data-w="1" data-h="2">1×2</button>
+        </div>
+      </div>
+
+      <!-- 3. Dynamic Template Options -->
+      <div class="section" id="dynamicOptions"></div>
+
+      <!-- 4. Typography & Render Tuning -->
+      <div class="section">
+        <div class="section-title">4. 字體與輸出微調</div>
+        <div class="field-row">
+          <label class="field">
+            字體大小倍率：<strong id="fontScaleVal">100%</strong>
+            <input type="range" id="fontScale" min="60" max="140" value="100" />
+          </label>
+          <label class="field">
+            字體風格
+            <select id="fontWeight">
+              <option value="800" selected>特粗體 (標誌推薦)</option>
+              <option value="700">粗體</option>
+              <option value="600">中粗體</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row single">
+          <label class="checkbox-row">
+            <input type="checkbox" id="alphaHard" checked />
+            啟用 image2map 硬邊去背（Alpha 二值化 0 / 255，避免地圖畫黑邊）
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Preview -->
+    <main class="preview-pane">
+      <div class="preview-toolbar">
+        <div class="meta-badges">
+          <span class="meta-badge" id="badgeDims">384 × 256 px</span>
+          <span class="meta-badge" id="badgeTiles">3 × 2 = 6 塊地圖</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label class="checkbox-row" style="font-size:12px;">
+            <input type="checkbox" id="showGrid" checked />
+            顯示 128px 拼接格線
+          </label>
+          <div style="display:flex;gap:4px;">
+            <button class="btn btn-sm" data-bg="stage-checker">棋盤格</button>
+            <button class="btn btn-sm" data-bg="stage-dark">深色</button>
+            <button class="btn btn-sm" data-bg="stage-sky">天空藍</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-stage stage-checker" id="previewStage">
+        <div class="canvas-wrapper">
+          <canvas id="previewCanvas"></canvas>
+          <canvas id="gridOverlay"></canvas>
+        </div>
+      </div>
+
+      <div class="preview-footer">
+        <div class="download-group">
+          <input type="text" id="fileName" class="filename-input" value="243雲林系統_出口預告_3x2" placeholder="輸出檔名" />
+          <button class="btn btn-primary" id="btnDownloadSign">下載路牌 PNG</button>
+          <button class="btn btn-blue" id="btnDownloadBackplate">下載對應背面鋁板 PNG</button>
+        </div>
+        <div class="tip-text">直接把下載的 PNG 丟進 Minecraft image2map 指令即可自動拼成多塊地圖框</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Official Vienna Convention Palette (synced with signs_config.json)
+    // =========================================================================
+    const PAL = {
+      red: '#D52B1E',
+      blue: '#0055A4',
+      green: '#007A3D',
+      yellow: '#F5C400',
+      amber: '#F2A900',
+      white: '#F5F5F2',
+      black: '#1A1A1A',
+      grey_muted: '#7D8287',
+      back_fill: '#9BA0A6',
+      back_stroke: '#696E73',
+    };
+
+    const BG_CHOICES = [
+      { key: 'green', label: '高速綠', hex: PAL.green },
+      { key: 'blue', label: '一般藍', hex: PAL.blue },
+      { key: 'white', label: '市區白', hex: PAL.white },
+      { key: 'yellow', label: '省道黃', hex: PAL.yellow },
+    ];
+
+    const SHIELD_COLORS = [
+      { key: 'none', label: '無徽章' },
+      { key: 'green', label: '綠盾 (高速 E)' },
+      { key: 'blue', label: '藍盾 (國道 A)' },
+      { key: 'red', label: '紅盾 (幹道)' },
+      { key: 'yellow', label: '黃盾 (省道)' },
+    ];
+
+    const ARROW_CHOICES = [
+      { key: 'up', label: '↑ 直行向上' },
+      { key: 'down', label: '↓ 車道向下' },
+      { key: 'left', label: '← 向左' },
+      { key: 'right', label: '→ 向右' },
+      { key: 'up_left', label: '↖ 左上匝道' },
+      { key: 'up_right', label: '↗ 右上匝道' },
+      { key: 'none', label: '無箭頭' },
+    ];
+
+    function fgFor(bgKey) {
+      return (bgKey === 'white' || bgKey === 'yellow') ? PAL.black : PAL.white;
+    }
+
+    // =========================================================================
+    // 2. Template Catalog (No speed limit / height limit per user preference)
+    // =========================================================================
+    const TEMPLATES = [
+      { id: 'lane_overhead', name: '車道方向大牌 (並排用)', sub: '大字地名＋英文＋下方大箭頭', defaultTiles: [2, 2] },
+      { id: 'exit_board', name: '出口牌 (黃頂標＋EXIT)', sub: '交流道編號＋出口 EXIT＋箭頭', defaultTiles: [2, 2] },
+      { id: 'interchange_advance', name: '交流道／系統出口預告', sub: '右上黃頂標＋雙地名＋出口距離', defaultTiles: [3, 2] },
+      { id: 'highway_composite', name: '高速公路複合牌', sub: '多地名＋箭頭＋路線徽章', defaultTiles: [3, 2] },
+      { id: 'highway_exit', name: '高速匝道分叉牌', sub: '出口分叉預告 / 匝道口指示', defaultTiles: [2, 1] },
+      { id: 'junction_diagram', name: '路口分叉圖示牌', sub: '十字 / T字 / 圓環方向預告', defaultTiles: [2, 2] },
+      { id: 'direction_arrow', name: '方向箭頭牌 (G04)', sub: '左／右箭頭地名與距離', defaultTiles: [2, 1] },
+      { id: 'confirm_distance', name: '里程距離確認牌', sub: '多列地名＋公里數 (G05)', defaultTiles: [2, 2] },
+      { id: 'built_up_area', name: '城鎮起點／終點牌', sub: '城市天際線 E07 / E08', defaultTiles: [2, 1] },
+      { id: 'river_sign', name: '河川橋梁名牌', sub: '水波紋圖騰 G12', defaultTiles: [2, 1] },
+      { id: 'route_shield', name: '路線編號盾牌', sub: '綠/藍/紅/黃路線牌 G15', defaultTiles: [1, 1] },
+      { id: 'additional_panel', name: '附加說明牌 (H00)', sub: '貼頂/置中 文字與箭頭', defaultTiles: [1, 1] },
+      { id: 'blank_base', name: '空白底板自由填字', sub: 'A/C/D/E/F/G 各形狀底板', defaultTiles: [1, 1] },
+    ];
+
+    // =========================================================================
+    // 3. Application State
+    // =========================================================================
+    const state = {
+      template: 'interchange_advance',
+      tilesW: 3,
+      tilesH: 2,
+      tileSize: 128,
+      fontScale: 100,
+      fontWeight: '800',
+      alphaHard: true,
+      showGrid: true,
+
+      // 0a) lane_overhead (並排用車道方向大牌)
+      laneOverhead: {
+        bg: 'green',
+        topTabText: '',
+        topTabPos: 'none', // 'none' | 'full' | 'right'
+        shieldColor: 'none',
+        shieldText: '國1',
+        title: '台北',
+        subtitle: 'Taipei',
+        arrow: 'down',
+        arrowCount: 1,
+      },
+
+      // 0b) exit_board (黃頂標＋出口 EXIT＋箭頭)
+      exitBoard: {
+        bg: 'green',
+        topTabText: '240 斗南',
+        showTopTab: true,
+        title: '出  口',
+        subtitle: 'EXIT',
+        arrow: 'up_right',
+      },
+
+      // 0c) interchange_advance (右上黃頂標＋方向/盾牌＋雙地名＋出口距離)
+      interchange: {
+        bg: 'green',
+        topTabText: '243 雲林系統',
+        topTabPos: 'right', // 'right' | 'left' | 'full' | 'none'
+        dirLeftZh: '東',
+        dirLeftEn: 'EAST',
+        dirRightZh: '西',
+        dirRightEn: 'WEST',
+        shieldColor: 'green',
+        shieldText: 'E1',
+        destLeftZh: '古 坑',
+        destLeftEn: 'Gukeng',
+        destRightZh: '土 庫',
+        destRightEn: 'Tuku',
+        bottomMode: 'distance', // 'distance' | 'arrow' | 'none'
+        bottomLeftZh: '出  口',
+        bottomLeftEn: 'EXIT',
+        distanceNum: '2',
+        bottomRightZh: '公  里',
+        bottomRightEn: 'km',
+        bottomArrow: 'up_right',
+      },
+
+      // 1) highway_composite
+      comp: {
+        bg: 'green',
+        layout: 'rows', // 'rows' (stacked destinations) | 'cols' (side-by-side panels)
+        showDividers: true,
+        items: [
+          {
+            title: '台北',
+            subtitle: 'Taipei',
+            shieldColor: 'green',
+            shieldText: '國1',
+            arrow: 'up',
+            arrowSide: 'left',
+            distance: '15 km',
+          },
+          {
+            title: '桃園機場',
+            subtitle: 'Taoyuan Airport',
+            shieldColor: 'blue',
+            shieldText: '國2',
+            arrow: 'up_right',
+            arrowSide: 'right',
+            distance: '500 m',
+          },
+        ],
+      },
+
+      // 3) highway_exit
+      exit: {
+        bg: 'green',
+        style: 'advance', // 'advance' (fork diagram) | 'ramp' (exit chevron/arrow)
+        side: 'right', // 'right' | 'left'
+        mainTitle: '台北',
+        exitTitle: '林口交流道',
+        exitSub: 'Linkou',
+        exitNum: '出口 41',
+        distance: '500 m',
+        shieldColor: 'green',
+        shieldText: '國1',
+      },
+
+      // 4) junction_diagram
+      junction: {
+        bg: 'blue',
+        kind: 'cross', // 'cross' | 't_junction' | 'roundabout'
+        topTitle: '台北',
+        topShieldColor: 'green',
+        topShieldText: '國1',
+        leftTitle: '淡水',
+        leftShieldColor: 'none',
+        leftShieldText: '',
+        rightTitle: '基隆',
+        rightShieldColor: 'red',
+        rightShieldText: '台2',
+      },
+
+      // 5) direction_arrow
+      dirArrow: {
+        bg: 'green',
+        side: 'right', // 'right' | 'left'
+        title: '花蓮',
+        subtitle: 'Hualien',
+        distance: '28 km',
+        shieldColor: 'blue',
+        shieldText: '台9',
+      },
+
+      // 6) confirm_distance
+      confirm: {
+        bg: 'green',
+        shieldColor: 'green',
+        shieldText: '國1',
+        rows: [
+          { name: '台中', dist: '42 km' },
+          { name: '彰化', dist: '58 km' },
+          { name: '高雄', dist: '215 km' },
+        ],
+      },
+
+      // 7) built_up_area
+      town: {
+        title: '宜蘭市',
+        subtitle: 'Yilan City',
+        isEnd: false,
+      },
+
+      // 8) river_sign
+      river: {
+        title: '淡水河',
+        subtitle: 'Tamsui River',
+      },
+
+      // 9) route_shield
+      shield: {
+        bg: 'green',
+        text: 'E1',
+      },
+
+      // 10) additional_panel
+      panel: {
+        bg: 'white', // 'white' | 'blue' | 'yellow'
+        align: 'top', // 'top' | 'center' | 'full'
+        line1: '前方 500 m',
+        line2: '07:00 - 19:00',
+        arrow: 'none', // 'none' | 'left' | 'right' | 'both' | 'up' | 'down'
+      },
+
+      // 11) blank_base
+      blank: {
+        shape: 'direction_green',
+        lines: '施工改道\n請減速慢行',
+      },
+    };
+
+    // =========================================================================
+    // 4. Geometry & Drawing Primitives (100x100 logical units per tile)
+    // =========================================================================
+    function roundedRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.arcTo(x + w, y, x + w, y + rr, rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+      ctx.lineTo(x + rr, y + h);
+      ctx.arcTo(x, y + h, x, y + h - rr, rr);
+      ctx.lineTo(x, y + rr);
+      ctx.arcTo(x, y, x + rr, y, rr);
+      ctx.closePath();
+    }
+
+    function fillRoundedRect(ctx, x, y, w, h, r, color) {
+      roundedRectPath(ctx, x, y, w, h, r);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function roundedPolygonPoints(vertices, cornerR, segments = 10) {
+      const n = vertices.length;
+      if (cornerR <= 0 || n < 3) return vertices.slice();
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const pPrev = vertices[(i - 1 + n) % n];
+        const pCurr = vertices[i];
+        const pNext = vertices[(i + 1) % n];
+        const v1x = pPrev[0] - pCurr[0], v1y = pPrev[1] - pCurr[1];
+        const v2x = pNext[0] - pCurr[0], v2y = pNext[1] - pCurr[1];
+        const len1 = Math.hypot(v1x, v1y);
+        const len2 = Math.hypot(v2x, v2y);
+        if (!len1 || !len2) { out.push(pCurr); continue; }
+        const u1x = v1x / len1, u1y = v1y / len1;
+        const u2x = v2x / len2, u2y = v2y / len2;
+        const dot = Math.max(-1, Math.min(1, u1x * u2x + u1y * u2y));
+        const angle = Math.acos(dot);
+        if (angle < 1e-4 || Math.abs(Math.PI - angle) < 1e-4) {
+          out.push(pCurr);
+          continue;
+        }
+        let dist = cornerR / Math.tan(angle / 2);
+        const maxDist = Math.min(len1, len2) * 0.45;
+        let r = cornerR;
+        if (dist > maxDist) {
+          dist = maxDist;
+          r = dist * Math.tan(angle / 2);
+        }
+        const t1 = [pCurr[0] + u1x * dist, pCurr[1] + u1y * dist];
+        const t2 = [pCurr[0] + u2x * dist, pCurr[1] + u2y * dist];
+        const bx = u1x + u2x, by = u1y + u2y;
+        const blen = Math.hypot(bx, by);
+        if (!blen) { out.push(pCurr); continue; }
+        const cDist = r / Math.sin(angle / 2);
+        const cx = pCurr[0] + (bx / blen) * cDist;
+        const cy = pCurr[1] + (by / blen) * cDist;
+        const a1 = Math.atan2(t1[1] - cy, t1[0] - cx);
+        let a2 = Math.atan2(t2[1] - cy, t2[0] - cx);
+        let da = a2 - a1;
+        while (da > Math.PI) da -= 2 * Math.PI;
+        while (da < -Math.PI) da += 2 * Math.PI;
+        for (let s = 0; s <= segments; s++) {
+          const a = a1 + (da * s) / segments;
+          out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+        }
+      }
+      return out;
+    }
+
+    function insetConvexPolygon(vertices, d) {
+      const n = vertices.length;
+      const cx = vertices.reduce((s, p) => s + p[0], 0) / n;
+      const cy = vertices.reduce((s, p) => s + p[1], 0) / n;
+      const lines = [];
+      for (let i = 0; i < n; i++) {
+        const p1 = vertices[i];
+        const p2 = vertices[(i + 1) % n];
+        const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+        const len = Math.hypot(dx, dy);
+        let nx = -dy / len, ny = dx / len;
+        if (nx * (cx - p1[0]) + ny * (cy - p1[1]) < 0) { nx = -nx; ny = -ny; }
+        const q1 = [p1[0] + nx * d, p1[1] + ny * d];
+        lines.push([q1, [dx, dy]]);
+      }
+      const res = [];
+      for (let i = 0; i < n; i++) {
+        const [p1, d1] = lines[(i - 1 + n) % n];
+        const [p2, d2] = lines[i];
+        const det = d1[0] * d2[1] - d1[1] * d2[0];
+        if (Math.abs(det) < 1e-6) {
+          res.push(p2);
+        } else {
+          const t = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / det;
+          res.push([p1[0] + t * d1[0], p1[1] + t * d1[1]]);
+        }
+      }
+      return res;
+    }
+
+    function fillPoly(ctx, pts, color) {
+      if (!pts.length) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawArrow(ctx, start, end, shaftW, headW, headL, color) {
+      const dx = end[0] - start[0], dy = end[1] - start[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-4) return;
+      const ux = dx / len, uy = dy / len;
+      const px = -uy, py = ux;
+      const hl = Math.min(headL, len * 0.72);
+      const neckX = end[0] - ux * hl;
+      const neckY = end[1] - uy * hl;
+      const hs = shaftW / 2;
+      const hh = headW / 2;
+      const pts = [
+        [start[0] + px * hs, start[1] + py * hs],
+        [neckX + px * hs, neckY + py * hs],
+        [neckX + px * hh, neckY + py * hh],
+        [end[0], end[1]],
+        [neckX - px * hh, neckY - py * hh],
+        [neckX - px * hs, neckY - py * hs],
+        [start[0] - px * hs, start[1] - py * hs],
+      ];
+      fillPoly(ctx, pts, color);
+    }
+
+    function drawDirectionArrowIcon(ctx, cx, cy, size, kind, color) {
+      if (kind === 'none') return;
+      const half = size * 0.44;
+      const sw = size * 0.21;
+      const hw = size * 0.56;
+      const hl = size * 0.42;
+      const d = half * 0.78;
+      if (kind === 'up') {
+        drawArrow(ctx, [cx, cy + half], [cx, cy - half], sw, hw, hl, color);
+      } else if (kind === 'down') {
+        drawArrow(ctx, [cx, cy - half], [cx, cy + half], sw, hw, hl, color);
+      } else if (kind === 'left') {
+        drawArrow(ctx, [cx + half, cy], [cx - half, cy], sw, hw, hl, color);
+      } else if (kind === 'right') {
+        drawArrow(ctx, [cx - half, cy], [cx + half, cy], sw, hw, hl, color);
+      } else if (kind === 'up_left') {
+        drawArrow(ctx, [cx + d, cy + d], [cx - d, cy - d], sw, hw, hl, color);
+      } else if (kind === 'up_right') {
+        drawArrow(ctx, [cx - d, cy + d], [cx + d, cy - d], sw, hw, hl, color);
+      }
+    }
+
+    function fontStr(sizePx) {
+      const scaled = sizePx * (state.fontScale / 100);
+      return `${state.fontWeight} ${scaled}px "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Arial", sans-serif`;
+    }
+
+    function drawFitText(ctx, text, x, y, sizePx, color, align = 'center', maxW = Infinity) {
+      if (!text) return;
+      ctx.save();
+      ctx.font = fontStr(sizePx);
+      ctx.fillStyle = color;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      if (Number.isFinite(maxW) && maxW > 4) {
+        const measured = ctx.measureText(text).width;
+        if (measured > maxW) {
+          const ratio = maxW / measured;
+          ctx.font = fontStr(sizePx * ratio);
+        }
+      }
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawRouteBadge(ctx, cx, cy, w, h, colorKey, text) {
+      if (colorKey === 'none' || !text) return;
+      const bg = PAL[colorKey] || PAL.green;
+      const fg = colorKey === 'yellow' ? PAL.black : PAL.white;
+      const border = colorKey === 'yellow' ? PAL.black : PAL.white;
+      const x = cx - w / 2, y = cy - h / 2;
+      fillRoundedRect(ctx, x, y, w, h, h * 0.19, border);
+      const pad = Math.max(1.5, h * 0.085);
+      fillRoundedRect(ctx, x + pad, y + pad, w - pad * 2, h - pad * 2, h * 0.12, bg);
+      drawFitText(ctx, text, cx, cy + h * 0.03, h * 0.58, fg, 'center', w - pad * 4);
+    }
+
+    function drawRectBoardAt(ctx, x, y, w, h, bgKey) {
+      const bg = PAL[bgKey] || PAL.green;
+      const border = fgFor(bgKey);
+      const m = Math.min(w, h);
+      const bw = Math.min(3.5, m * 0.034);
+      const bw2 = Math.min(3.0, m * 0.028);
+      const rOut = Math.min(7.5, m * 0.065);
+      fillRoundedRect(ctx, x, y, w, h, rOut, bg);
+      fillRoundedRect(ctx, x + bw, y + bw, w - bw * 2, h - bw * 2, Math.max(2, rOut - 2), border);
+      fillRoundedRect(ctx, x + bw + bw2, y + bw + bw2, w - (bw + bw2) * 2, h - (bw + bw2) * 2, Math.max(1.5, rOut - 3.5), bg);
+      return {
+        x: x + bw + bw2,
+        y: y + bw + bw2,
+        w: w - (bw + bw2) * 2,
+        h: h - (bw + bw2) * 2,
+        bg,
+        fg: border,
+      };
+    }
+
+    function drawRectBoard(ctx, W, H, bgKey, padX = 2.5, padY = 4.0) {
+      return drawRectBoardAt(ctx, padX, padY, W - padX * 2, H - padY * 2, bgKey);
+    }
+
+    function drawYellowTopTab(ctx, x, y, w, h, text) {
+      const bw = Math.max(2.2, Math.min(3.2, h * 0.095));
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = PAL.yellow;
+      ctx.fillRect(x + bw, y + bw, w - bw * 2, h - bw * 2);
+      drawFitText(ctx, text, x + w / 2, y + h / 2 + 0.8, h * 0.62, PAL.black, 'center', w - bw * 4 - 8);
+    }
+
+    function drawExitMiniIcon(ctx, cx, cy, s, fg, bg) {
+      // Compact European motorway exit symbol (vertical + branching right/up arrow)
+      drawArrow(ctx, [cx - s * 0.25, cy + s * 0.45], [cx - s * 0.25, cy - s * 0.45], s * 0.16, s * 0.36, s * 0.28, fg);
+      ctx.save();
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = s * 0.14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.25, cy + s * 0.18);
+      ctx.lineTo(cx + s * 0.18, cy - s * 0.12);
+      ctx.stroke();
+      ctx.restore();
+      drawArrow(ctx, [cx + s * 0.04, cy - s * 0.02], [cx + s * 0.38, cy - s * 0.26], s * 0.05, s * 0.32, s * 0.24, fg);
+    }
+
+    // =========================================================================
+    // 5. Template Renderers (Front Sign + Matching Backplate)
+    // =========================================================================
+    function renderSign(ctx, W, H, isBackplate = false) {
+      const tpl = state.template;
+      if (isBackplate) {
+        renderBackplate(ctx, W, H, tpl);
+        return;
+      }
+
+      if (tpl === 'lane_overhead') renderLaneOverhead(ctx, W, H);
+      else if (tpl === 'exit_board') renderExitBoard(ctx, W, H);
+      else if (tpl === 'interchange_advance') renderInterchangeAdvance(ctx, W, H);
+      else if (tpl === 'highway_composite') renderHighwayComposite(ctx, W, H);
+      else if (tpl === 'highway_exit') renderHighwayExit(ctx, W, H);
+      else if (tpl === 'junction_diagram') renderJunctionDiagram(ctx, W, H);
+      else if (tpl === 'direction_arrow') renderDirectionArrow(ctx, W, H);
+      else if (tpl === 'confirm_distance') renderConfirmDistance(ctx, W, H);
+      else if (tpl === 'built_up_area') renderBuiltUpArea(ctx, W, H);
+      else if (tpl === 'river_sign') renderRiverSign(ctx, W, H);
+      else if (tpl === 'route_shield') renderRouteShield(ctx, W, H);
+      else if (tpl === 'additional_panel') renderAdditionalPanel(ctx, W, H);
+      else if (tpl === 'blank_base') renderBlankBase(ctx, W, H);
+    }
+
+    function renderBackplate(ctx, W, H, tpl) {
+      const fill = PAL.back_fill;
+      const stroke = PAL.back_stroke;
+      const drawBackRect = (x, y, w, h, r) => {
+        fillRoundedRect(ctx, x, y, w, h, r, stroke);
+        fillRoundedRect(ctx, x + 2.2, y + 2.2, w - 4.4, h - 4.4, Math.max(1.5, r - 1.5), fill);
+      };
+
+      if (tpl === 'exit_board' && state.exitBoard.showTopTab && state.exitBoard.topTabText.trim()) {
+        const padX = 2.5, padY = 3.0;
+        const tabH = Math.min(H * 0.24, 48);
+        drawBackRect(padX, padY, W - padX * 2, tabH, 1.0);
+        drawBackRect(padX, padY + tabH - 1, W - padX * 2, H - padY * 2 - tabH + 1, 6.0);
+        return;
+      }
+
+      if (tpl === 'interchange_advance' && state.interchange.topTabPos !== 'none' && state.interchange.topTabText.trim()) {
+        const padX = 2.5, padY = 3.0;
+        const tabH = Math.min(H * 0.19, 38);
+        const pos = state.interchange.topTabPos;
+        const tabW = pos === 'full' ? (W - padX * 2) : (W - padX * 2) * 0.56;
+        const tabX = pos === 'left' ? padX : (pos === 'full' ? padX : W - padX - tabW);
+        drawBackRect(tabX, padY, tabW, tabH, 1.0);
+        drawBackRect(padX, padY + tabH - 1, W - padX * 2, H - padY * 2 - tabH + 1, 6.0);
+        return;
+      }
+
+      if (tpl === 'lane_overhead' && state.laneOverhead.topTabPos !== 'none' && state.laneOverhead.topTabText.trim()) {
+        const padX = 2.5, padY = 3.0;
+        const tabH = Math.min(H * 0.20, 40);
+        const pos = state.laneOverhead.topTabPos;
+        const tabW = pos === 'full' ? (W - padX * 2) : (W - padX * 2) * 0.58;
+        const tabX = pos === 'full' ? padX : W - padX - tabW;
+        drawBackRect(tabX, padY, tabW, tabH, 1.0);
+        drawBackRect(padX, padY + tabH - 1, W - padX * 2, H - padY * 2 - tabH + 1, 6.0);
+        return;
+      }
+
+      if (tpl === 'direction_arrow') {
+        const tipW = Math.min(36, W * 0.22);
+        const y0 = Math.max(4, H * 0.14);
+        const y1 = H - y0;
+        const outer = state.dirArrow.side === 'right'
+          ? [[2, y0], [W - tipW, y0], [W - 2, H / 2], [W - tipW, y1], [2, y1]]
+          : [[W - 2, y0], [tipW, y0], [2, H / 2], [tipW, y1], [W - 2, y1]];
+        fillPoly(ctx, roundedPolygonPoints(outer, 4.0), stroke);
+        fillPoly(ctx, roundedPolygonPoints(insetConvexPolygon(outer, 2.2), 2.5), fill);
+        return;
+      }
+
+      if (tpl === 'route_shield') {
+        const padX = W * 0.06, padY = H * 0.18;
+        drawBackRect(padX, padY, W - padX * 2, H - padY * 2, Math.min(W, H) * 0.09);
+        return;
+      }
+
+      if (tpl === 'additional_panel') {
+        const h = state.panel.align === 'full' ? H - 6 : Math.min(H - 6, Math.max(52, H * 0.56));
+        const y0 = state.panel.align === 'top' ? 2.5 : (H - h) / 2;
+        drawBackRect(2.5, y0, W - 5, h, 5.5);
+        return;
+      }
+
+      if (tpl === 'blank_base') {
+        const s = state.blank.shape;
+        const m = Math.min(W, H);
+        const ox = (W - m) / 2, oy = (H - m) / 2;
+        if (s === 'warning_triangle') {
+          const verts = [[ox + m * 0.5, oy + m * 0.06], [ox + m * 0.95, oy + m * 0.89], [ox + m * 0.05, oy + m * 0.89]];
+          fillPoly(ctx, roundedPolygonPoints(verts, m * 0.055), stroke);
+          fillPoly(ctx, roundedPolygonPoints(insetConvexPolygon(verts, 2.2), m * 0.04), fill);
+          return;
+        }
+        if (s === 'warning_diamond') {
+          const verts = [[ox + m * 0.5, oy + m * 0.03], [ox + m * 0.97, oy + m * 0.5], [ox + m * 0.5, oy + m * 0.97], [ox + m * 0.03, oy + m * 0.5]];
+          fillPoly(ctx, roundedPolygonPoints(verts, m * 0.055), stroke);
+          fillPoly(ctx, roundedPolygonPoints(insetConvexPolygon(verts, 2.2), m * 0.04), fill);
+          return;
+        }
+        if (s === 'prohibitory_circle' || s === 'mandatory_circle') {
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, m * 0.48, 0, Math.PI * 2);
+          ctx.fillStyle = stroke;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, m * 0.48 - 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          return;
+        }
+        if (s === 'service_rect') {
+          const rw = Math.min(W - 6, H * 0.76);
+          drawBackRect((W - rw) / 2, 2.5, rw, H - 5, 6.0);
+          return;
+        }
+      }
+
+      if (tpl === 'built_up_area' || tpl === 'river_sign') {
+        const py = Math.min(12, H * 0.12);
+        drawBackRect(2.5, py, W - 5, H - py * 2, 7.0);
+        return;
+      }
+
+      drawBackRect(2.5, 4.0, W - 5, H - 8.0, Math.min(7.5, Math.min(W, H) * 0.075));
+    }
+
+    // 0a) Lane Overhead Sign (單牌並排用大牌，如 台北 / Taipei ↓)
+    function renderLaneOverhead(ctx, W, H) {
+      const cfg = state.laneOverhead;
+      const padX = 2.5, padY = 3.0;
+      const hasTab = cfg.topTabPos !== 'none' && cfg.topTabText.trim() !== '';
+      const tabH = hasTab ? Math.min(H * 0.20, 40) : 0;
+
+      if (hasTab) {
+        const tabW = cfg.topTabPos === 'full' ? (W - padX * 2) : (W - padX * 2) * 0.58;
+        const tabX = cfg.topTabPos === 'full' ? padX : (W - padX - tabW);
+        drawYellowTopTab(ctx, tabX, padY, tabW, tabH, cfg.topTabText);
+      }
+
+      const mainY = hasTab ? (padY + tabH - 0.5) : 4.0;
+      const mainH = hasTab ? (H - padY - mainY) : (H - 8.0);
+      const box = drawRectBoardAt(ctx, padX, mainY, W - padX * 2, mainH, cfg.bg);
+
+      const cx = box.x + box.w / 2;
+      const pad = 8;
+      const usableW = box.w - pad * 2;
+      let curY = box.y + pad;
+
+      const hasShield = cfg.shieldColor !== 'none' && cfg.shieldText.trim() !== '';
+      const hasSub = cfg.subtitle.trim() !== '';
+      const hasArrow = cfg.arrow !== 'none';
+
+      if (hasShield) {
+        const shH = Math.min(box.h * 0.22, 34);
+        const shW = Math.min(usableW * 0.42, shH * 1.65);
+        drawRouteBadge(ctx, cx, curY + shH / 2, shW, shH, cfg.shieldColor, cfg.shieldText);
+        curY += shH + 6;
+      }
+
+      const arrowZoneH = hasArrow ? Math.min(box.h * 0.30, 54) : 0;
+      const botY = box.y + box.h - pad;
+      const textBot = hasArrow ? (botY - arrowZoneH - 4) : botY;
+      const textH = Math.max(24, textBot - curY);
+      const textMid = curY + textH / 2;
+
+      if (hasSub) {
+        drawFitText(ctx, cfg.title, cx, curY + textH * 0.34, Math.min(textH * 0.48, 48), box.fg, 'center', usableW);
+        drawFitText(ctx, cfg.subtitle, cx, curY + textH * 0.78, Math.min(textH * 0.24, 24), box.fg, 'center', usableW);
+      } else {
+        drawFitText(ctx, cfg.title, cx, textMid, Math.min(textH * 0.56, 54), box.fg, 'center', usableW);
+      }
+
+      if (hasArrow) {
+        const count = Math.max(1, Math.min(3, Number(cfg.arrowCount) || 1));
+        const aCy = botY - arrowZoneH / 2;
+        const slotW = usableW / count;
+        const aSz = Math.min(arrowZoneH * 0.94, slotW * 0.72, 54);
+        for (let i = 0; i < count; i++) {
+          const ax = box.x + pad + slotW * (i + 0.5);
+          drawDirectionArrowIcon(ctx, ax, aCy, aSz, cfg.arrow, box.fg);
+        }
+      }
+    }
+
+    // 0b) Taiwan-style Exit Board (黃底黑框頂標 + 綠底 出口 / EXIT / 斜向大箭頭)
+    function renderExitBoard(ctx, W, H) {
+      const cfg = state.exitBoard;
+      const padX = 2.5, padY = 3.0;
+      const hasTab = cfg.showTopTab && cfg.topTabText.trim() !== '';
+      const tabH = hasTab ? Math.min(H * 0.24, 48) : 0;
+
+      if (hasTab) {
+        drawYellowTopTab(ctx, padX, padY, W - padX * 2, tabH, cfg.topTabText);
+      }
+
+      const mainY = hasTab ? (padY + tabH - 0.5) : 4.0;
+      const mainH = hasTab ? (H - padY - mainY) : (H - 8.0);
+      const box = drawRectBoardAt(ctx, padX, mainY, W - padX * 2, mainH, cfg.bg);
+
+      const cx = box.x + box.w / 2;
+      const usableW = box.w - 16;
+      const hasTitle = cfg.title.trim() !== '';
+      const hasSub = cfg.subtitle.trim() !== '';
+      const hasArrow = cfg.arrow !== 'none';
+
+      const arrowH = hasArrow ? Math.min(box.h * 0.34, usableW * 0.48, 56) : 0;
+      const textAreaH = box.h - arrowH - 10;
+
+      if (hasTitle && hasSub) {
+        drawFitText(ctx, cfg.title, cx, box.y + textAreaH * 0.32, Math.min(textAreaH * 0.44, 44), box.fg, 'center', usableW);
+        drawFitText(ctx, cfg.subtitle, cx, box.y + textAreaH * 0.78, Math.min(textAreaH * 0.36, 36), box.fg, 'center', usableW);
+      } else if (hasTitle || hasSub) {
+        drawFitText(ctx, cfg.title || cfg.subtitle, cx, box.y + textAreaH * 0.52, Math.min(textAreaH * 0.54, 48), box.fg, 'center', usableW);
+      }
+
+      if (hasArrow) {
+        drawDirectionArrowIcon(ctx, cx, box.y + box.h - arrowH * 0.52 - 4, arrowH * 0.94, cfg.arrow, box.fg);
+      }
+    }
+
+    // 0c) Interchange / System Exit Advance Sign (243 雲林系統 / 東 78 西 / 古坑 | 土庫 / 出口 2 公里)
+    function renderInterchangeAdvance(ctx, W, H) {
+      const cfg = state.interchange;
+      const padX = 2.5, padY = 3.0;
+      const hasTab = cfg.topTabPos !== 'none' && cfg.topTabText.trim() !== '';
+      const tabH = hasTab ? Math.min(H * 0.19, 38) : 0;
+
+      if (hasTab) {
+        const tabW = cfg.topTabPos === 'full' ? (W - padX * 2) : (W - padX * 2) * 0.56;
+        const tabX = cfg.topTabPos === 'left' ? padX : (cfg.topTabPos === 'full' ? padX : (W - padX - tabW));
+        drawYellowTopTab(ctx, tabX, padY, tabW, tabH, cfg.topTabText);
+      }
+
+      const mainY = hasTab ? (padY + tabH - 0.5) : 4.0;
+      const mainH = hasTab ? (H - padY - mainY) : (H - 8.0);
+      const box = drawRectBoardAt(ctx, padX, mainY, W - padX * 2, mainH, cfg.bg);
+
+      const pad = 7;
+      const ix = box.x + pad, iy = box.y + pad, iw = box.w - pad * 2, ih = box.h - pad * 2;
+      const cx = ix + iw / 2;
+
+      const hasTopRow = (cfg.shieldColor !== 'none' && cfg.shieldText.trim() !== '') ||
+        cfg.dirLeftZh.trim() !== '' || cfg.dirRightZh.trim() !== '' ||
+        cfg.dirLeftEn.trim() !== '' || cfg.dirRightEn.trim() !== '';
+      const hasBottom = cfg.bottomMode !== 'none';
+
+      const topH = hasTopRow ? ih * 0.30 : 0;
+      const botH = hasBottom ? ih * 0.28 : 0;
+      const midH = ih - topH - botH;
+
+      // Row 1: Left Direction + Center Route Shield + Right Direction
+      if (hasTopRow) {
+        const r1Cy = iy + topH / 2;
+        const hasShield = cfg.shieldColor !== 'none' && cfg.shieldText.trim() !== '';
+        if (hasShield) {
+          const shH = Math.min(topH * 0.78, 34);
+          const shW = shH * 1.65;
+          drawRouteBadge(ctx, cx, r1Cy, shW, shH, cfg.shieldColor, cfg.shieldText);
+        }
+        const sideW = iw * 0.34;
+        const lx = ix + sideW / 2;
+        const rx = ix + iw - sideW / 2;
+        if (cfg.dirLeftZh.trim() || cfg.dirLeftEn.trim()) {
+          if (cfg.dirLeftZh.trim() && cfg.dirLeftEn.trim()) {
+            drawFitText(ctx, cfg.dirLeftZh, lx, iy + topH * 0.35, Math.min(topH * 0.56, 28), box.fg, 'center', sideW);
+            drawFitText(ctx, cfg.dirLeftEn, lx, iy + topH * 0.82, Math.min(topH * 0.32, 16), box.fg, 'center', sideW);
+          } else {
+            drawFitText(ctx, cfg.dirLeftZh || cfg.dirLeftEn, lx, r1Cy, Math.min(topH * 0.62, 30), box.fg, 'center', sideW);
+          }
+        }
+        if (cfg.dirRightZh.trim() || cfg.dirRightEn.trim()) {
+          if (cfg.dirRightZh.trim() && cfg.dirRightEn.trim()) {
+            drawFitText(ctx, cfg.dirRightZh, rx, iy + topH * 0.35, Math.min(topH * 0.56, 28), box.fg, 'center', sideW);
+            drawFitText(ctx, cfg.dirRightEn, rx, iy + topH * 0.82, Math.min(topH * 0.32, 16), box.fg, 'center', sideW);
+          } else {
+            drawFitText(ctx, cfg.dirRightZh || cfg.dirRightEn, rx, r1Cy, Math.min(topH * 0.62, 30), box.fg, 'center', sideW);
+          }
+        }
+      }
+
+      // Row 2: Left Destination | Right Destination (with center divider if both exist)
+      const r2Top = iy + topH;
+      const hasL = cfg.destLeftZh.trim() !== '' || cfg.destLeftEn.trim() !== '';
+      const hasR = cfg.destRightZh.trim() !== '' || cfg.destRightEn.trim() !== '';
+      if (hasL && hasR) {
+        // Vertical divider line in middle
+        fillRoundedRect(ctx, cx - 1.1, r2Top + midH * 0.08, 2.2, midH * 0.84, 0.8, box.fg);
+        const colW = iw / 2 - 10;
+        const lcx = ix + colW / 2;
+        const rcx = ix + iw - colW / 2;
+        const drawDest = (tx, zh, en) => {
+          if (zh && en) {
+            drawFitText(ctx, zh, tx, r2Top + midH * 0.34, Math.min(midH * 0.50, 34), box.fg, 'center', colW);
+            drawFitText(ctx, en, tx, r2Top + midH * 0.75, Math.min(midH * 0.27, 19), box.fg, 'center', colW);
+          } else {
+            drawFitText(ctx, zh || en, tx, r2Top + midH * 0.50, Math.min(midH * 0.56, 38), box.fg, 'center', colW);
+          }
+        };
+        drawDest(lcx, cfg.destLeftZh.trim(), cfg.destLeftEn.trim());
+        drawDest(rcx, cfg.destRightZh.trim(), cfg.destRightEn.trim());
+      } else if (hasL || hasR) {
+        const zh = (hasL ? cfg.destLeftZh : cfg.destRightZh).trim();
+        const en = (hasL ? cfg.destLeftEn : cfg.destRightEn).trim();
+        if (zh && en) {
+          drawFitText(ctx, zh, cx, r2Top + midH * 0.36, Math.min(midH * 0.52, 36), box.fg, 'center', iw - 8);
+          drawFitText(ctx, en, cx, r2Top + midH * 0.80, Math.min(midH * 0.28, 20), box.fg, 'center', iw - 8);
+        } else {
+          drawFitText(ctx, zh || en, cx, r2Top + midH * 0.52, Math.min(midH * 0.60, 42), box.fg, 'center', iw - 8);
+        }
+      }
+
+      // Row 3: Distance ("出口 EXIT  2  公里 km") OR Arrow
+      if (hasBottom) {
+        const r3Top = iy + topH + midH;
+        const r3Cy = r3Top + botH / 2;
+        if (cfg.bottomMode === 'distance') {
+          const numSz = Math.min(botH * 0.90, 44);
+          drawFitText(ctx, cfg.distanceNum, cx, r3Cy + 1, numSz, box.fg, 'center', iw * 0.26);
+
+          const sideSpan = iw * 0.34;
+          const blx = cx - iw * 0.14 - sideSpan / 2;
+          const brx = cx + iw * 0.14 + sideSpan / 2;
+
+          const drawPair = (px, zh, en) => {
+            if (zh && en) {
+              drawFitText(ctx, zh, px, r3Top + botH * 0.34, Math.min(botH * 0.46, 22), box.fg, 'center', sideSpan);
+              drawFitText(ctx, en, px, r3Top + botH * 0.80, Math.min(botH * 0.34, 17), box.fg, 'center', sideSpan);
+            } else if (zh || en) {
+              drawFitText(ctx, zh || en, px, r3Cy, Math.min(botH * 0.52, 24), box.fg, 'center', sideSpan);
+            }
+          };
+          drawPair(blx, cfg.bottomLeftZh.trim(), cfg.bottomLeftEn.trim());
+          drawPair(brx, cfg.bottomRightZh.trim(), cfg.bottomRightEn.trim());
+        } else if (cfg.bottomMode === 'arrow') {
+          drawDirectionArrowIcon(ctx, cx, r3Cy, Math.min(botH * 0.94, 42), cfg.bottomArrow, box.fg);
+        }
+      }
+    }
+
+    // 1) Highway Composite Sign (multi-destination + arrows + badges + distance)
+    function renderHighwayComposite(ctx, W, H) {
+      const cfg = state.comp;
+      const box = drawRectBoard(ctx, W, H, cfg.bg, 2.5, 4.0);
+      const items = cfg.items;
+      if (!items.length) return;
+
+      const pad = 6;
+      const innerX = box.x + pad;
+      const innerY = box.y + pad;
+      const innerW = box.w - pad * 2;
+      const innerH = box.h - pad * 2;
+
+      if (cfg.layout === 'rows') {
+        const n = items.length;
+        const rowH = innerH / n;
+        items.forEach((it, idx) => {
+          const ry = innerY + idx * rowH;
+          const cy = ry + rowH / 2;
+
+          if (cfg.showDividers && idx > 0) {
+            fillRoundedRect(ctx, innerX, ry - 1.3, innerW, 2.6, 1.0, box.fg);
+          }
+
+          const arrowSz = Math.min(rowH * 0.68, innerW * 0.18, 46);
+          const hasArrow = it.arrow !== 'none';
+          const hasShield = it.shieldColor !== 'none' && it.shieldText.trim() !== '';
+          const hasDist = it.distance.trim() !== '';
+          const shieldW = hasShield ? Math.min(rowH * 0.72, 42) : 0;
+          const shieldH = hasShield ? Math.min(rowH * 0.44, 24) : 0;
+
+          let leftCursor = innerX + 4;
+          let rightCursor = innerX + innerW - 4;
+
+          if (hasArrow && it.arrowSide === 'left') {
+            drawDirectionArrowIcon(ctx, leftCursor + arrowSz / 2, cy, arrowSz, it.arrow, box.fg);
+            leftCursor += arrowSz + 8;
+          }
+          if (hasArrow && it.arrowSide === 'right') {
+            drawDirectionArrowIcon(ctx, rightCursor - arrowSz / 2, cy, arrowSz, it.arrow, box.fg);
+            rightCursor -= arrowSz + 8;
+          }
+
+          if (hasShield) {
+            drawRouteBadge(ctx, leftCursor + shieldW / 2, cy, shieldW, shieldH, it.shieldColor, it.shieldText);
+            leftCursor += shieldW + 9;
+          }
+
+          if (hasDist) {
+            const distSize = Math.min(rowH * 0.34, 22);
+            const distW = Math.min(innerW * 0.24, 62);
+            drawFitText(ctx, it.distance, rightCursor, cy, distSize, box.fg, 'right', distW);
+            rightCursor -= distW + 8;
+          }
+
+          const textW = Math.max(20, rightCursor - leftCursor);
+          const textX = leftCursor;
+          const hasSub = it.subtitle.trim() !== '';
+          if (hasSub) {
+            const mainSz = Math.min(rowH * 0.44, 34);
+            const subSz = Math.min(rowH * 0.24, 17);
+            drawFitText(ctx, it.title, textX, cy - rowH * 0.16, mainSz, box.fg, 'left', textW);
+            drawFitText(ctx, it.subtitle, textX, cy + rowH * 0.22, subSz, box.fg, 'left', textW);
+          } else {
+            const mainSz = Math.min(rowH * 0.50, 38);
+            drawFitText(ctx, it.title, textX, cy + 1, mainSz, box.fg, 'left', textW);
+          }
+        });
+      } else {
+        // Columns (side-by-side panels)
+        const n = items.length;
+        const colW = innerW / n;
+        items.forEach((it, idx) => {
+          const cx0 = innerX + idx * colW;
+          const cx = cx0 + colW / 2;
+          if (cfg.showDividers && idx > 0) {
+            fillRoundedRect(ctx, cx0 - 1.3, innerY, 2.6, innerH, 1.0, box.fg);
+          }
+          const padC = 6;
+          const usableW = colW - padC * 2;
+          const hasShield = it.shieldColor !== 'none' && it.shieldText.trim() !== '';
+          const hasSub = it.subtitle.trim() !== '';
+          const hasDist = it.distance.trim() !== '';
+          const hasArrow = it.arrow !== 'none';
+
+          let topY = innerY + 4;
+          const botY = innerY + innerH - 4;
+          const arrowH = hasArrow ? Math.min(innerH * 0.36, usableW * 0.55, 42) : 0;
+
+          if (hasShield) {
+            const shH = Math.min(innerH * 0.19, 22);
+            const shW = Math.min(usableW * 0.55, shH * 1.65);
+            drawRouteBadge(ctx, cx, topY + shH / 2, shW, shH, it.shieldColor, it.shieldText);
+            topY += shH + 5;
+          }
+
+          const contentBot = hasArrow ? (botY - arrowH - 4) : botY;
+          const midY = (topY + contentBot) / 2;
+          const availH = contentBot - topY;
+
+          if (hasSub && hasDist) {
+            drawFitText(ctx, it.title, cx, topY + availH * 0.26, Math.min(availH * 0.34, 28), box.fg, 'center', usableW);
+            drawFitText(ctx, it.subtitle, cx, topY + availH * 0.58, Math.min(availH * 0.20, 15), box.fg, 'center', usableW);
+            drawFitText(ctx, it.distance, cx, topY + availH * 0.84, Math.min(availH * 0.20, 16), box.fg, 'center', usableW);
+          } else if (hasSub || hasDist) {
+            drawFitText(ctx, it.title, cx, midY - availH * 0.17, Math.min(availH * 0.40, 32), box.fg, 'center', usableW);
+            drawFitText(ctx, hasSub ? it.subtitle : it.distance, cx, midY + availH * 0.22, Math.min(availH * 0.24, 18), box.fg, 'center', usableW);
+          } else {
+            drawFitText(ctx, it.title, cx, midY, Math.min(availH * 0.48, 36), box.fg, 'center', usableW);
+          }
+
+          if (hasArrow) {
+            drawDirectionArrowIcon(ctx, cx, botY - arrowH / 2, arrowH, it.arrow, box.fg);
+          }
+        });
+      }
+    }
+
+    // 3) Highway Exit / Ramp Sign
+    function renderHighwayExit(ctx, W, H) {
+      const cfg = state.exit;
+      const box = drawRectBoard(ctx, W, H, cfg.bg, 2.5, 4.0);
+      const pad = 7;
+      const ix = box.x + pad, iy = box.y + pad, iw = box.w - pad * 2, ih = box.h - pad * 2;
+      const isLeft = cfg.side === 'left';
+
+      if (cfg.style === 'advance') {
+        // Fork diagram on one side, text & exit info on the other
+        const diagW = Math.min(iw * 0.38, ih * 1.15);
+        const diagX = isLeft ? (ix + iw - diagW) : ix;
+        const textX = isLeft ? ix : (ix + diagW + 6);
+        const textW = iw - diagW - 6;
+
+        // Draw fork diagram (straight + branching exit)
+        const shaftX = isLeft ? (diagX + diagW * 0.64) : (diagX + diagW * 0.36);
+        const topY = iy + ih * 0.10;
+        const botY = iy + ih * 0.90;
+        const sw = Math.min(diagW * 0.14, 10);
+        drawArrow(ctx, [shaftX, botY], [shaftX, topY], sw, sw * 2.4, sw * 1.7, box.fg);
+
+        const forkY = iy + ih * 0.66;
+        const tipX = isLeft ? (diagX + diagW * 0.14) : (diagX + diagW * 0.86);
+        const tipY = iy + ih * 0.30;
+        ctx.save();
+        ctx.strokeStyle = box.fg;
+        ctx.lineWidth = sw * 0.86;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(shaftX, forkY);
+        ctx.lineTo((shaftX + tipX) / 2, (forkY + tipY) / 2);
+        ctx.stroke();
+        ctx.restore();
+        drawArrow(ctx, [(shaftX + tipX) / 2, (forkY + tipY) / 2], [tipX, tipY], sw * 0.25, sw * 2.1, sw * 1.5, box.fg);
+
+        // Text column
+        const cx = textX + textW / 2;
+        const hasNum = cfg.exitNum.trim() !== '';
+        const hasSub = cfg.exitSub.trim() !== '';
+        const hasDist = cfg.distance.trim() !== '';
+        const hasShield = cfg.shieldColor !== 'none' && cfg.shieldText.trim() !== '';
+
+        let yCur = iy + 2;
+        if (hasNum || hasShield) {
+          const rowH = Math.min(ih * 0.24, 22);
+          if (hasShield && hasNum) {
+            const shW = Math.min(textW * 0.32, rowH * 1.65);
+            drawRouteBadge(ctx, textX + shW / 2 + 2, yCur + rowH / 2, shW, rowH, cfg.shieldColor, cfg.shieldText);
+            const pillX = textX + shW + 8;
+            const pillW = Math.max(30, textW - shW - 10);
+            fillRoundedRect(ctx, pillX, yCur, pillW, rowH, 3.0, box.fg);
+            drawFitText(ctx, cfg.exitNum, pillX + pillW / 2, yCur + rowH / 2 + 0.5, rowH * 0.65, box.bg, 'center', pillW - 6);
+          } else if (hasNum) {
+            const pillW = Math.min(textW * 0.82, 92);
+            fillRoundedRect(ctx, cx - pillW / 2, yCur, pillW, rowH, 3.0, box.fg);
+            drawFitText(ctx, cfg.exitNum, cx, yCur + rowH / 2 + 0.5, rowH * 0.65, box.bg, 'center', pillW - 6);
+          } else {
+            const shW = Math.min(textW * 0.45, rowH * 1.65);
+            drawRouteBadge(ctx, cx, yCur + rowH / 2, shW, rowH, cfg.shieldColor, cfg.shieldText);
+          }
+          yCur += rowH + 5;
+        }
+
+        const remH = iy + ih - yCur;
+        if (hasSub && hasDist) {
+          drawFitText(ctx, cfg.exitTitle, cx, yCur + remH * 0.26, Math.min(remH * 0.40, 30), box.fg, 'center', textW);
+          drawFitText(ctx, cfg.exitSub, cx, yCur + remH * 0.58, Math.min(remH * 0.22, 16), box.fg, 'center', textW);
+          drawFitText(ctx, cfg.distance, cx, yCur + remH * 0.86, Math.min(remH * 0.26, 20), box.fg, 'center', textW);
+        } else if (hasDist) {
+          drawFitText(ctx, cfg.exitTitle, cx, yCur + remH * 0.34, Math.min(remH * 0.46, 34), box.fg, 'center', textW);
+          drawFitText(ctx, cfg.distance, cx, yCur + remH * 0.78, Math.min(remH * 0.30, 22), box.fg, 'center', textW);
+        } else if (hasSub) {
+          drawFitText(ctx, cfg.exitTitle, cx, yCur + remH * 0.36, Math.min(remH * 0.46, 34), box.fg, 'center', textW);
+          drawFitText(ctx, cfg.exitSub, cx, yCur + remH * 0.74, Math.min(remH * 0.26, 18), box.fg, 'center', textW);
+        } else {
+          drawFitText(ctx, cfg.exitTitle, cx, yCur + remH * 0.5, Math.min(remH * 0.52, 38), box.fg, 'center', textW);
+        }
+      } else {
+        // Ramp Exit Sign: bold exit destination + oblique ramp arrow + optional exit tag & icon
+        const arrowSz = Math.min(ih * 0.72, iw * 0.24, 54);
+        const arrowCx = isLeft ? (ix + arrowSz / 2 + 2) : (ix + iw - arrowSz / 2 - 2);
+        const cy = iy + ih / 2;
+        drawDirectionArrowIcon(ctx, arrowCx, cy, arrowSz, isLeft ? 'up_left' : 'up_right', box.fg);
+
+        const textX = isLeft ? (ix + arrowSz + 10) : (ix + 4);
+        const textW = iw - arrowSz - 14;
+        const hasNum = cfg.exitNum.trim() !== '';
+        const hasSub = cfg.exitSub.trim() !== '';
+        const hasShield = cfg.shieldColor !== 'none' && cfg.shieldText.trim() !== '';
+
+        let topY = iy + 2;
+        if (hasNum || hasShield) {
+          const rh = Math.min(ih * 0.28, 22);
+          let curX = textX;
+          drawExitMiniIcon(ctx, curX + rh * 0.5, topY + rh / 2, rh, box.fg, box.bg);
+          curX += rh + 6;
+          if (hasShield) {
+            const shW = Math.min(textW * 0.26, rh * 1.6);
+            drawRouteBadge(ctx, curX + shW / 2, topY + rh / 2, shW, rh, cfg.shieldColor, cfg.shieldText);
+            curX += shW + 6;
+          }
+          if (hasNum) {
+            const pillW = Math.min(Math.max(40, textX + textW - curX), 84);
+            fillRoundedRect(ctx, curX, topY, pillW, rh, 3.0, box.fg);
+            drawFitText(ctx, cfg.exitNum, curX + pillW / 2, topY + rh / 2 + 0.5, rh * 0.65, box.bg, 'center', pillW - 6);
+          }
+          topY += rh + 5;
+        }
+
+        const remH = iy + ih - topY;
+        if (hasSub) {
+          drawFitText(ctx, cfg.exitTitle, textX, topY + remH * 0.36, Math.min(remH * 0.52, 36), box.fg, 'left', textW);
+          drawFitText(ctx, cfg.exitSub, textX, topY + remH * 0.78, Math.min(remH * 0.28, 18), box.fg, 'left', textW);
+        } else {
+          drawFitText(ctx, cfg.exitTitle, textX, topY + remH * 0.52, Math.min(remH * 0.58, 40), box.fg, 'left', textW);
+        }
+      }
+    }
+
+    // 4) Junction Diagram Sign
+    function renderJunctionDiagram(ctx, W, H) {
+      const cfg = state.junction;
+      const box = drawRectBoard(ctx, W, H, cfg.bg, 2.5, 4.0);
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h * 0.58;
+      const unit = Math.min(box.w, box.h);
+
+      // Top destination (for cross or roundabout)
+      const hasTop = cfg.kind !== 't_junction' && cfg.topTitle.trim() !== '';
+      if (hasTop) {
+        const ty = box.y + box.h * 0.16;
+        const hasSh = cfg.topShieldColor !== 'none' && cfg.topShieldText.trim() !== '';
+        if (hasSh) {
+          const shH = Math.min(box.h * 0.15, 20);
+          const shW = shH * 1.55;
+          drawRouteBadge(ctx, cx - 34, ty, shW, shH, cfg.topShieldColor, cfg.topShieldText);
+          drawFitText(ctx, cfg.topTitle, cx - 34 + shW / 2 + 6, ty, Math.min(box.h * 0.17, 24), box.fg, 'left', box.w * 0.48);
+        } else {
+          drawFitText(ctx, cfg.topTitle, cx, ty, Math.min(box.h * 0.18, 26), box.fg, 'center', box.w * 0.75);
+        }
+      }
+
+      // Diagram arrows
+      const sw = Math.max(5, unit * 0.068);
+      const hw = sw * 2.4;
+      const hl = sw * 1.75;
+      const stemBot = box.y + box.h * 0.90;
+      const topTip = box.y + box.h * (hasTop ? 0.30 : 0.24);
+      const sideSpan = Math.min(box.w * 0.22, unit * 0.34);
+
+      if (cfg.kind === 'roundabout') {
+        const r = Math.min(unit * 0.16, 20);
+        // Bottom stem into ring
+        fillRoundedRect(ctx, cx - sw / 2, cy + r - 2, sw, stemBot - (cy + r - 2), 1, box.fg);
+        // Ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + sw * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = box.fg;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(2, r - sw * 0.45), 0, Math.PI * 2);
+        ctx.fillStyle = box.bg;
+        ctx.fill();
+        // Exits
+        drawArrow(ctx, [cx, cy - r], [cx, topTip], sw * 0.85, hw * 0.85, hl * 0.85, box.fg);
+        drawArrow(ctx, [cx - r, cy], [cx - r - sideSpan * 0.8, cy], sw * 0.85, hw * 0.85, hl * 0.85, box.fg);
+        drawArrow(ctx, [cx + r, cy], [cx + r + sideSpan * 0.8, cy], sw * 0.85, hw * 0.85, hl * 0.85, box.fg);
+      } else if (cfg.kind === 't_junction') {
+        const ty = box.y + box.h * 0.46;
+        fillRoundedRect(ctx, cx - sw / 2, ty, sw, stemBot - ty, 1, box.fg);
+        drawArrow(ctx, [cx, ty], [cx - sideSpan, ty], sw, hw, hl, box.fg);
+        drawArrow(ctx, [cx, ty], [cx + sideSpan, ty], sw, hw, hl, box.fg);
+      } else {
+        drawArrow(ctx, [cx, stemBot], [cx, topTip], sw, hw, hl, box.fg);
+        drawArrow(ctx, [cx, cy], [cx - sideSpan, cy], sw * 0.9, hw * 0.9, hl * 0.9, box.fg);
+        drawArrow(ctx, [cx, cy], [cx + sideSpan, cy], sw * 0.9, hw * 0.9, hl * 0.9, box.fg);
+      }
+
+      // Left & Right destination labels
+      const labelY = cfg.kind === 't_junction' ? (box.y + box.h * 0.46) : cy;
+      const sideMaxW = Math.max(24, (box.w / 2) - sideSpan - (cfg.kind === 'roundabout' ? 22 : 12));
+      const leftX = box.x + 8;
+      const rightX = box.x + box.w - 8;
+      const labelSz = Math.min(box.h * 0.16, 22);
+
+      if (cfg.leftTitle.trim()) {
+        const hasLSh = cfg.leftShieldColor !== 'none' && cfg.leftShieldText.trim() !== '';
+        if (hasLSh) {
+          const shH = Math.min(box.h * 0.14, 18);
+          const shW = shH * 1.5;
+          drawRouteBadge(ctx, leftX + shW / 2, labelY - shH * 0.7, shW, shH, cfg.leftShieldColor, cfg.leftShieldText);
+          drawFitText(ctx, cfg.leftTitle, leftX, labelY + shH * 0.55, labelSz, box.fg, 'left', sideMaxW);
+        } else {
+          drawFitText(ctx, cfg.leftTitle, leftX, labelY, labelSz, box.fg, 'left', sideMaxW);
+        }
+      }
+
+      if (cfg.rightTitle.trim()) {
+        const hasRSh = cfg.rightShieldColor !== 'none' && cfg.rightShieldText.trim() !== '';
+        if (hasRSh) {
+          const shH = Math.min(box.h * 0.14, 18);
+          const shW = shH * 1.5;
+          drawRouteBadge(ctx, rightX - shW / 2, labelY - shH * 0.7, shW, shH, cfg.rightShieldColor, cfg.rightShieldText);
+          drawFitText(ctx, cfg.rightTitle, rightX, labelY + shH * 0.55, labelSz, box.fg, 'right', sideMaxW);
+        } else {
+          drawFitText(ctx, cfg.rightTitle, rightX, labelY, labelSz, box.fg, 'right', sideMaxW);
+        }
+      }
+    }
+
+    // 5) Direction Arrow Sign (G04)
+    function renderDirectionArrow(ctx, W, H) {
+      const cfg = state.dirArrow;
+      const bg = PAL[cfg.bg] || PAL.green;
+      const fg = fgFor(cfg.bg);
+      const tipW = Math.min(36, W * 0.22);
+      const y0 = Math.max(4, H * 0.14);
+      const y1 = H - y0;
+      const isRight = cfg.side === 'right';
+
+      const outer = isRight
+        ? [[2, y0], [W - tipW, y0], [W - 2, H / 2], [W - tipW, y1], [2, y1]]
+        : [[W - 2, y0], [tipW, y0], [2, H / 2], [tipW, y1], [W - 2, y1]];
+      const mid = insetConvexPolygon(outer, 3.5);
+      const inner = insetConvexPolygon(outer, 6.5);
+
+      fillPoly(ctx, roundedPolygonPoints(outer, 4.0), bg);
+      fillPoly(ctx, roundedPolygonPoints(mid, 2.5), fg);
+      fillPoly(ctx, roundedPolygonPoints(inner, 1.8), bg);
+
+      const contentLeft = isRight ? 13 : (tipW + 4);
+      const contentRight = isRight ? (W - tipW - 4) : (W - 13);
+      const contentW = Math.max(30, contentRight - contentLeft);
+      const contentH = (y1 - y0) - 16;
+      const cy = H / 2;
+
+      const hasShield = cfg.shieldColor !== 'none' && cfg.shieldText.trim() !== '';
+      const hasDist = cfg.distance.trim() !== '';
+      const hasSub = cfg.subtitle.trim() !== '';
+
+      let txLeft = contentLeft;
+      let txRight = contentRight;
+
+      if (hasShield) {
+        const shH = Math.min(contentH * 0.56, 26);
+        const shW = Math.min(contentW * 0.25, shH * 1.65);
+        if (isRight) {
+          drawRouteBadge(ctx, txLeft + shW / 2, cy, shW, shH, cfg.shieldColor, cfg.shieldText);
+          txLeft += shW + 8;
+        } else {
+          drawRouteBadge(ctx, txRight - shW / 2, cy, shW, shH, cfg.shieldColor, cfg.shieldText);
+          txRight -= shW + 8;
+        }
+      }
+
+      if (hasDist) {
+        const dSize = Math.min(contentH * 0.42, 22);
+        const dW = Math.min(contentW * 0.28, 54);
+        if (isRight) {
+          drawFitText(ctx, cfg.distance, txRight, cy, dSize, fg, 'right', dW);
+          txRight -= dW + 6;
+        } else {
+          drawFitText(ctx, cfg.distance, txLeft, cy, dSize, fg, 'left', dW);
+          txLeft += dW + 6;
+        }
+      }
+
+      const midX = (txLeft + txRight) / 2;
+      const maxTW = Math.max(20, txRight - txLeft);
+      if (hasSub) {
+        drawFitText(ctx, cfg.title, midX, cy - contentH * 0.17, Math.min(contentH * 0.48, 34), fg, 'center', maxTW);
+        drawFitText(ctx, cfg.subtitle, midX, cy + contentH * 0.24, Math.min(contentH * 0.26, 17), fg, 'center', maxTW);
+      } else {
+        drawFitText(ctx, cfg.title, midX, cy + 1, Math.min(contentH * 0.56, 38), fg, 'center', maxTW);
+      }
+    }
+
+    // 6) Route Confirmation / Distance Board (G05)
+    function renderConfirmDistance(ctx, W, H) {
+      const cfg = state.confirm;
+      const box = drawRectBoard(ctx, W, H, cfg.bg, 2.5, 4.0);
+      const pad = 8;
+      let topY = box.y + pad;
+      const ix = box.x + pad;
+      const iw = box.w - pad * 2;
+      const hasShield = cfg.shieldColor !== 'none' && cfg.shieldText.trim() !== '';
+
+      if (hasShield) {
+        const shH = Math.min(box.h * 0.20, 24);
+        const shW = Math.min(iw * 0.4, shH * 1.7);
+        drawRouteBadge(ctx, box.x + box.w / 2, topY + shH / 2, shW, shH, cfg.shieldColor, cfg.shieldText);
+        topY += shH + 6;
+      }
+
+      const rows = cfg.rows;
+      if (!rows.length) return;
+      const remH = (box.y + box.h - pad) - topY;
+      const rowH = remH / rows.length;
+      const sz = Math.min(rowH * 0.62, 30);
+
+      rows.forEach((r, idx) => {
+        const cy = topY + rowH * (idx + 0.5);
+        drawFitText(ctx, r.name, ix + 2, cy, sz, box.fg, 'left', iw * 0.62);
+        drawFitText(ctx, r.dist, ix + iw - 2, cy, sz * 0.90, box.fg, 'right', iw * 0.34);
+      });
+    }
+
+    // 7) Built-up Area Start / End (E07 / E08)
+    function renderBuiltUpArea(ctx, W, H) {
+      const cfg = state.town;
+      const py = Math.min(12, H * 0.12);
+      const x = 2.5, y = py, w = W - 5, h = H - py * 2;
+      fillRoundedRect(ctx, x, y, w, h, 7.0, PAL.black);
+      fillRoundedRect(ctx, x + 4, y + 4, w - 8, h - 8, 4.5, PAL.white);
+
+      const ix = x + 6, iy = y + 6, iw = w - 12, ih = h - 12;
+
+      // Skyline silhouette on top half
+      const hasSub = cfg.subtitle.trim() !== '';
+      const skyBase = iy + ih * (hasSub ? 0.44 : 0.50);
+      const skyH = ih * (hasSub ? 0.33 : 0.38);
+      const cx = ix + iw / 2;
+      const span = Math.min(iw * 0.72, 160);
+      const sx = cx - span / 2;
+
+      // Houses + church spire
+      fillRoundedRect(ctx, sx + span * 0.04, skyBase - skyH * 0.55, span * 0.13, skyH * 0.55, 0.8, PAL.black);
+      fillPoly(ctx, [[sx + span * 0.02, skyBase - skyH * 0.52], [sx + span * 0.105, skyBase - skyH * 0.82], [sx + span * 0.19, skyBase - skyH * 0.52]], PAL.black);
+
+      fillRoundedRect(ctx, sx + span * 0.21, skyBase - skyH * 0.72, span * 0.16, skyH * 0.72, 0.8, PAL.black);
+
+      // Church tower
+      fillRoundedRect(ctx, sx + span * 0.43, skyBase - skyH * 0.76, span * 0.09, skyH * 0.76, 0.6, PAL.black);
+      fillPoly(ctx, [[sx + span * 0.42, skyBase - skyH * 0.74], [sx + span * 0.475, skyBase - skyH * 1.12], [sx + span * 0.53, skyBase - skyH * 0.74]], PAL.black);
+      fillRoundedRect(ctx, sx + span * 0.52, skyBase - skyH * 0.52, span * 0.16, skyH * 0.52, 0.8, PAL.black);
+
+      fillRoundedRect(ctx, sx + span * 0.72, skyBase - skyH * 0.66, span * 0.12, skyH * 0.66, 0.8, PAL.black);
+      fillPoly(ctx, [[sx + span * 0.70, skyBase - skyH * 0.64], [sx + span * 0.78, skyBase - skyH * 0.92], [sx + span * 0.86, skyBase - skyH * 0.64]], PAL.black);
+
+      fillRoundedRect(ctx, sx + span * 0.86, skyBase - skyH * 0.46, span * 0.10, skyH * 0.46, 0.8, PAL.black);
+      fillRoundedRect(ctx, sx, skyBase - 1.5, span, 3.0, 1.0, PAL.black);
+
+      // City Name
+      if (hasSub) {
+        drawFitText(ctx, cfg.title, cx, iy + ih * 0.66, Math.min(ih * 0.26, 26), PAL.black, 'center', iw - 12);
+        drawFitText(ctx, cfg.subtitle, cx, iy + ih * 0.90, Math.min(ih * 0.145, 13), PAL.black, 'center', iw - 12);
+      } else {
+        drawFitText(ctx, cfg.title, cx, iy + ih * 0.76, Math.min(ih * 0.36, 34), PAL.black, 'center', iw - 12);
+      }
+
+      // Red diagonal slash for End of Built-up Area
+      if (cfg.isEnd) {
+        ctx.save();
+        roundedRectPath(ctx, x + 4, y + 4, w - 8, h - 8, 4.5);
+        ctx.clip();
+        ctx.strokeStyle = PAL.red;
+        ctx.lineWidth = Math.min(w, h) * 0.11;
+        ctx.beginPath();
+        ctx.moveTo(x + w - 10, y + 4);
+        ctx.lineTo(x + 10, y + h - 4);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 8) River / Bridge Name Sign (G12)
+    function renderRiverSign(ctx, W, H) {
+      const cfg = state.river;
+      const py = Math.min(12, H * 0.12);
+      const x = 2.5, y = py, w = W - 5, h = H - py * 2;
+      fillRoundedRect(ctx, x, y, w, h, 7.0, PAL.black);
+      fillRoundedRect(ctx, x + 4, y + 4, w - 8, h - 8, 4.5, PAL.white);
+
+      const cx = W / 2;
+      const hasSub = cfg.subtitle.trim() !== '';
+      if (hasSub) {
+        drawFitText(ctx, cfg.title, cx, y + h * 0.28, Math.min(h * 0.27, 27), PAL.black, 'center', w - 24);
+        drawFitText(ctx, cfg.subtitle, cx, y + h * 0.55, Math.min(h * 0.155, 14), PAL.black, 'center', w - 24);
+      } else {
+        drawFitText(ctx, cfg.title, cx, y + h * 0.38, Math.min(h * 0.38, 34), PAL.black, 'center', w - 24);
+      }
+
+      // Blue river wave
+      const waveY = y + h * 0.79;
+      const margin = Math.max(18, w * 0.11);
+      const segments = Math.max(6, Math.round((w - margin * 2) / 16));
+      const step = (w - margin * 2) / segments;
+      const amp = Math.min(5.0, h * 0.065);
+      ctx.save();
+      ctx.strokeStyle = PAL.blue;
+      ctx.lineWidth = Math.max(3.5, h * 0.055);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= segments; i++) {
+        const px = margin + i * step;
+        const pyWave = waveY + (i % 2 === 0 ? amp : -amp);
+        if (i === 0) ctx.moveTo(px, pyWave);
+        else ctx.lineTo(px, pyWave);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 9) Route Shield (G15)
+    function renderRouteShield(ctx, W, H) {
+      const cfg = state.shield;
+      const bg = PAL[cfg.bg] || PAL.green;
+      const border = cfg.bg === 'yellow' ? PAL.black : PAL.white;
+      const padX = W * 0.06;
+      const padY = H * 0.18;
+      const rw = W - padX * 2;
+      const rh = H - padY * 2;
+      const r = Math.min(W, H) * 0.09;
+
+      fillRoundedRect(ctx, padX, padY, rw, rh, r, bg);
+      fillRoundedRect(ctx, padX + 3.5, padY + 3.5, rw - 7, rh - 7, Math.max(2, r - 2.5), border);
+      fillRoundedRect(ctx, padX + 6.5, padY + 6.5, rw - 13, rh - 13, Math.max(1.5, r - 4.5), bg);
+
+      drawFitText(ctx, cfg.text, W / 2, H / 2 + 1, Math.min(rh * 0.58, 42), border, 'center', rw - 20);
+    }
+
+    // 10) Additional Panel (H00)
+    function renderAdditionalPanel(ctx, W, H) {
+      const cfg = state.panel;
+      const h = cfg.align === 'full' ? (H - 6) : Math.min(H - 6, Math.max(52, H * 0.56));
+      const y0 = cfg.align === 'top' ? 2.5 : (H - h) / 2;
+      const x0 = 2.5, w = W - 5;
+
+      let fg = PAL.black;
+      if (cfg.bg === 'blue') {
+        fillRoundedRect(ctx, x0, y0, w, h, 5.5, PAL.blue);
+        fillRoundedRect(ctx, x0 + 3, y0 + 3, w - 6, h - 6, 3.8, PAL.white);
+        fillRoundedRect(ctx, x0 + 5.5, y0 + 5.5, w - 11, h - 11, 2.5, PAL.blue);
+        fg = PAL.white;
+      } else {
+        const innerBg = cfg.bg === 'yellow' ? PAL.yellow : PAL.white;
+        fillRoundedRect(ctx, x0, y0, w, h, 5.5, PAL.black);
+        fillRoundedRect(ctx, x0 + 3.5, y0 + 3.5, w - 7, h - 7, 3.5, innerBg);
+        fg = PAL.black;
+      }
+
+      const cy = y0 + h / 2;
+      let txLeft = x0 + 10;
+      let txRight = x0 + w - 10;
+
+      if (cfg.arrow === 'left') {
+        const asz = Math.min(h * 0.55, 28);
+        drawDirectionArrowIcon(ctx, txLeft + asz / 2, cy, asz, 'left', fg);
+        txLeft += asz + 6;
+      } else if (cfg.arrow === 'right') {
+        const asz = Math.min(h * 0.55, 28);
+        drawDirectionArrowIcon(ctx, txRight - asz / 2, cy, asz, 'right', fg);
+        txRight -= asz + 6;
+      } else if (cfg.arrow === 'both') {
+        const asz = Math.min(h * 0.52, 24);
+        drawDirectionArrowIcon(ctx, txLeft + asz / 2, cy, asz, 'left', fg);
+        drawDirectionArrowIcon(ctx, txRight - asz / 2, cy, asz, 'right', fg);
+        txLeft += asz + 4;
+        txRight -= asz + 4;
+      } else if (cfg.arrow === 'up' || cfg.arrow === 'down') {
+        const asz = Math.min(h * 0.62, 28);
+        drawDirectionArrowIcon(ctx, txLeft + asz / 2, cy, asz, cfg.arrow, fg);
+        drawDirectionArrowIcon(ctx, txRight - asz / 2, cy, asz, cfg.arrow, fg);
+        txLeft += asz + 4;
+        txRight -= asz + 4;
+      }
+
+      const midX = (txLeft + txRight) / 2;
+      const maxW = Math.max(20, txRight - txLeft);
+      const l1 = cfg.line1.trim();
+      const l2 = cfg.line2.trim();
+
+      if (l1 && l2) {
+        drawFitText(ctx, l1, midX, cy - h * 0.17, Math.min(h * 0.34, 24), fg, 'center', maxW);
+        drawFitText(ctx, l2, midX, cy + h * 0.20, Math.min(h * 0.28, 20), fg, 'center', maxW);
+      } else if (l1 || l2) {
+        drawFitText(ctx, l1 || l2, midX, cy + 0.5, Math.min(h * 0.44, 28), fg, 'center', maxW);
+      }
+    }
+
+    // 11) Blank Base Sign Free Text
+    function renderBlankBase(ctx, W, H) {
+      const cfg = state.blank;
+      const s = cfg.shape;
+      const m = Math.min(W, H);
+      const ox = (W - m) / 2, oy = (H - m) / 2;
+      let fg = PAL.black;
+      let textBox = { x: W * 0.15, y: H * 0.15, w: W * 0.70, h: H * 0.70 };
+
+      if (s === 'warning_triangle') {
+        const verts = [[ox + m * 0.5, oy + m * 0.06], [ox + m * 0.95, oy + m * 0.89], [ox + m * 0.05, oy + m * 0.89]];
+        fillPoly(ctx, roundedPolygonPoints(verts, m * 0.055), PAL.red);
+        fillPoly(ctx, roundedPolygonPoints(insetConvexPolygon(verts, m * 0.105), m * 0.025), PAL.white);
+        fg = PAL.black;
+        textBox = { x: ox + m * 0.24, y: oy + m * 0.46, w: m * 0.52, h: m * 0.34 };
+      } else if (s === 'warning_diamond') {
+        const verts = [[ox + m * 0.5, oy + m * 0.03], [ox + m * 0.97, oy + m * 0.5], [ox + m * 0.5, oy + m * 0.97], [ox + m * 0.03, oy + m * 0.5]];
+        fillPoly(ctx, roundedPolygonPoints(verts, m * 0.055), PAL.yellow);
+        fillPoly(ctx, roundedPolygonPoints(insetConvexPolygon(verts, m * 0.035), m * 0.035), PAL.black);
+        fillPoly(ctx, roundedPolygonPoints(insetConvexPolygon(verts, m * 0.065), m * 0.022), PAL.yellow);
+        fg = PAL.black;
+        textBox = { x: ox + m * 0.22, y: oy + m * 0.28, w: m * 0.56, h: m * 0.44 };
+      } else if (s === 'prohibitory_circle') {
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, m * 0.48, 0, Math.PI * 2); ctx.fillStyle = PAL.red; ctx.fill();
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, m * 0.375, 0, Math.PI * 2); ctx.fillStyle = PAL.white; ctx.fill();
+        fg = PAL.black;
+        textBox = { x: W / 2 - m * 0.29, y: H / 2 - m * 0.26, w: m * 0.58, h: m * 0.52 };
+      } else if (s === 'mandatory_circle') {
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, m * 0.48, 0, Math.PI * 2); ctx.fillStyle = PAL.blue; ctx.fill();
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, m * 0.46, 0, Math.PI * 2); ctx.fillStyle = PAL.white; ctx.fill();
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, m * 0.432, 0, Math.PI * 2); ctx.fillStyle = PAL.blue; ctx.fill();
+        fg = PAL.white;
+        textBox = { x: W / 2 - m * 0.31, y: H / 2 - m * 0.28, w: m * 0.62, h: m * 0.56 };
+      } else if (s === 'service_rect') {
+        const rw = Math.min(W - 6, H * 0.76);
+        const rx = (W - rw) / 2;
+        fillRoundedRect(ctx, rx, 2.5, rw, H - 5, 6.0, PAL.blue);
+        const sq = rw * 0.75;
+        const sqX = (W - sq) / 2;
+        const sqY = 2.5 + rw * 0.125;
+        fillRoundedRect(ctx, sqX, sqY, sq, sq, 3.0, PAL.white);
+        fg = PAL.black;
+        textBox = { x: sqX + 4, y: sqY + 4, w: sq - 8, h: sq - 8 };
+      } else {
+        const bgKey = s.replace('direction_', '');
+        const box = drawRectBoard(ctx, W, H, bgKey, 2.5, 4.0);
+        fg = box.fg;
+        textBox = { x: box.x + 8, y: box.y + 8, w: box.w - 16, h: box.h - 16 };
+      }
+
+      const lines = cfg.lines.split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      const lineH = textBox.h / lines.length;
+      const sz = Math.min(lineH * 0.64, 34);
+      lines.forEach((line, i) => {
+        const cy = textBox.y + lineH * (i + 0.5);
+        drawFitText(ctx, line, textBox.x + textBox.w / 2, cy, sz, fg, 'center', textBox.w);
+      });
+    }
+
+    // =========================================================================
+    // 6. 4x Supersampled Renderer + Alpha Thresholding (image2map pipeline)
+    // =========================================================================
+    function renderFinalCanvas(isBackplate = false) {
+      const tw = Math.max(1, Math.min(8, Number(state.tilesW) || 1));
+      const th = Math.max(1, Math.min(6, Number(state.tilesH) || 1));
+      const tilePx = Number(state.tileSize) || 128;
+      const outW = tw * tilePx;
+      const outH = th * tilePx;
+      const ss = 4;
+
+      // 1) Render at 4x resolution in logical coordinates (100 * tw x 100 * th)
+      const hi = document.createElement('canvas');
+      hi.width = outW * ss;
+      hi.height = outH * ss;
+      const hctx = hi.getContext('2d');
+      hctx.scale((outW * ss) / (100 * tw), (outH * ss) / (100 * th));
+      renderSign(hctx, 100 * tw, 100 * th, isBackplate);
+
+      // 2) Downsample cleanly to exact tile dimensions
+      const out = document.createElement('canvas');
+      out.width = outW;
+      out.height = outH;
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(hi, 0, 0, outW, outH);
+
+      // 3) Hard-edge Alpha thresholding (0 or 255) for Minecraft image2map
+      if (state.alphaHard) {
+        const img = octx.getImageData(0, 0, outW, outH);
+        const data = img.data;
+        for (let i = 3; i < data.length; i += 4) {
+          data[i] = data[i] >= 128 ? 255 : 0;
+        }
+        octx.putImageData(img, 0, 0);
+      }
+      return out;
+    }
+
+    function updatePreview() {
+      const tw = Math.max(1, Math.min(8, Number(state.tilesW) || 1));
+      const th = Math.max(1, Math.min(6, Number(state.tilesH) || 1));
+      const tilePx = Number(state.tileSize) || 128;
+      const outW = tw * tilePx;
+      const outH = th * tilePx;
+
+      const finalCanvas = renderFinalCanvas(false);
+      const preview = document.getElementById('previewCanvas');
+      preview.width = outW;
+      preview.height = outH;
+      const pctx = preview.getContext('2d');
+      pctx.clearRect(0, 0, outW, outH);
+      pctx.drawImage(finalCanvas, 0, 0);
+
+      // Display scale so small 1x1 signs look crisp and readable
+      const displayScale = Math.min(3, Math.max(1, Math.floor(540 / Math.max(outW, outH))));
+      preview.style.width = `${outW * displayScale}px`;
+      preview.style.height = `${outH * displayScale}px`;
+
+      // Update grid overlay
+      const grid = document.getElementById('gridOverlay');
+      grid.width = outW * displayScale;
+      grid.height = outH * displayScale;
+      const gctx = grid.getContext('2d');
+      gctx.clearRect(0, 0, grid.width, grid.height);
+      if (state.showGrid) {
+        gctx.strokeStyle = 'rgba(255, 215, 0, 0.78)';
+        gctx.lineWidth = 1.5;
+        gctx.setLineDash([6, 4]);
+        for (let x = 1; x < tw; x++) {
+          const px = x * tilePx * displayScale;
+          gctx.beginPath(); gctx.moveTo(px, 0); gctx.lineTo(px, grid.height); gctx.stroke();
+        }
+        for (let y = 1; y < th; y++) {
+          const py = y * tilePx * displayScale;
+          gctx.beginPath(); gctx.moveTo(0, py); gctx.lineTo(grid.width, py); gctx.stroke();
+        }
+        // Outer border
+        gctx.setLineDash([]);
+        gctx.strokeStyle = 'rgba(255, 215, 0, 0.45)';
+        gctx.strokeRect(0.75, 0.75, grid.width - 1.5, grid.height - 1.5);
+      }
+
+      document.getElementById('badgeDims').textContent = `${outW} × ${outH} px`;
+      document.getElementById('badgeTiles').textContent = `${tw} × ${th} = ${tw * th} 塊地圖`;
+      document.getElementById('pixelSummary').textContent = `${outW}×${outH} px`;
+
+      // Highlight matching quick tile chip
+      document.querySelectorAll('#tileQuick .chip').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.w) === tw && Number(btn.dataset.h) === th);
+      });
+    }
+
+    // =========================================================================
+    // 7. Dynamic Form Builder
+    // =========================================================================
+    function renderTemplateGrid() {
+      const container = document.getElementById('templateGrid');
+      container.innerHTML = TEMPLATES.map(t => `
+        <button class="tpl-btn ${t.id === state.template ? 'active' : ''}" data-tpl="${t.id}">
+          <span class="tpl-name">${t.name}</span>
+          <span class="tpl-sub">${t.sub}</span>
+        </button>
+      `).join('');
+      container.querySelectorAll('.tpl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.tpl;
+          state.template = id;
+          const tpl = TEMPLATES.find(t => t.id === id);
+          if (tpl) {
+            state.tilesW = tpl.defaultTiles[0];
+            state.tilesH = tpl.defaultTiles[1];
+            document.getElementById('tilesW').value = state.tilesW;
+            document.getElementById('tilesH').value = state.tilesH;
+            document.getElementById('fileName').value = `${tpl.name}_${state.tilesW}x${state.tilesH}`;
+          }
+          renderTemplateGrid();
+          renderDynamicOptions();
+          updatePreview();
+        });
+      });
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function colorPillsHTML(currentKey, attrName) {
+      return `<div class="color-pills">${BG_CHOICES.map(c => `
+        <button type="button" class="color-pill ${c.key === currentKey ? 'active' : ''}" data-${attrName}="${c.key}">
+          <span class="swatch" style="background:${c.hex}"></span>${c.label}
+        </button>
+      `).join('')}</div>`;
+    }
+
+    function selectOptionsHTML(list, current) {
+      return list.map(o => `<option value="${o.key}" ${o.key === current ? 'selected' : ''}>${o.label}</option>`).join('');
+    }
+
+    function renderDynamicOptions() {
+      const el = document.getElementById('dynamicOptions');
+      const tpl = state.template;
+
+      if (tpl === 'highway_composite') {
+        const cfg = state.comp;
+        el.innerHTML = `
+          <div class="section-title">
+            <span>3. 高速公路複合牌設定</span>
+            <button class="btn btn-sm btn-primary" id="addCompItem">+ 新增地名區</button>
+          </div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'comp-bg')}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              排列方式
+              <select id="compLayout">
+                <option value="rows" ${cfg.layout === 'rows' ? 'selected' : ''}>上下堆疊（多行地名＋箭頭）</option>
+                <option value="cols" ${cfg.layout === 'cols' ? 'selected' : ''}>左右並排（多區方向牌）</option>
+              </select>
+            </label>
+            <label class="field" style="justify-content:flex-end;">
+              <span class="checkbox-row">
+                <input type="checkbox" id="compDividers" ${cfg.showDividers ? 'checked' : ''} />
+                顯示分隔線
+              </span>
+            </label>
+          </div>
+          <div id="compList">
+            ${cfg.items.map((it, i) => `
+              <div class="item-card" data-idx="${i}">
+                <div class="item-card-header">
+                  <span>地名區塊 #${i + 1}</span>
+                  ${cfg.items.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-comp="${i}">刪除</button>` : ''}
+                </div>
+                <div class="field-row">
+                  <label class="field">主地名<input type="text" data-comp-field="title" value="${esc(it.title)}" /></label>
+                  <label class="field">副標（英文／補充）<input type="text" data-comp-field="subtitle" value="${esc(it.subtitle)}" /></label>
+                </div>
+                <div class="field-row three">
+                  <label class="field">方向箭頭<select data-comp-field="arrow">${selectOptionsHTML(ARROW_CHOICES, it.arrow)}</select></label>
+                  <label class="field">箭頭位置
+                    <select data-comp-field="arrowSide" ${cfg.layout === 'cols' ? 'disabled' : ''}>
+                      <option value="left" ${it.arrowSide === 'left' ? 'selected' : ''}>靠左</option>
+                      <option value="right" ${it.arrowSide === 'right' ? 'selected' : ''}>靠右</option>
+                    </select>
+                  </label>
+                  <label class="field">距離／出口<input type="text" data-comp-field="distance" value="${esc(it.distance)}" placeholder="500 m" /></label>
+                </div>
+                <div class="field-row">
+                  <label class="field">路線徽章顏色<select data-comp-field="shieldColor">${selectOptionsHTML(SHIELD_COLORS, it.shieldColor)}</select></label>
+                  <label class="field">路線編號<input type="text" data-comp-field="shieldText" value="${esc(it.shieldText)}" placeholder="國1 / E1" /></label>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        el.querySelectorAll('[data-comp-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.compBg; renderDynamicOptions(); updatePreview();
+        }));
+        el.querySelector('#compLayout').addEventListener('change', e => {
+          cfg.layout = e.target.value; renderDynamicOptions(); updatePreview();
+        });
+        el.querySelector('#compDividers').addEventListener('change', e => {
+          cfg.showDividers = e.target.checked; updatePreview();
+        });
+        el.querySelector('#addCompItem').addEventListener('click', () => {
+          if (cfg.items.length >= 4) return;
+          cfg.items.push({ title: '新地名', subtitle: '', shieldColor: 'none', shieldText: '', arrow: 'right', arrowSide: 'right', distance: '' });
+          renderDynamicOptions(); updatePreview();
+        });
+        el.querySelectorAll('[data-del-comp]').forEach(b => b.addEventListener('click', () => {
+          cfg.items.splice(Number(b.dataset.delComp), 1); renderDynamicOptions(); updatePreview();
+        }));
+        el.querySelectorAll('.item-card').forEach(card => {
+          const idx = Number(card.dataset.idx);
+          card.querySelectorAll('[data-comp-field]').forEach(inp => {
+            inp.addEventListener('input', () => {
+              cfg.items[idx][inp.dataset.compField] = inp.value;
+              updatePreview();
+            });
+          });
+        });
+        return;
+      }
+
+      if (tpl === 'lane_overhead') {
+        const cfg = state.laneOverhead;
+        el.innerHTML = `
+          <div class="section-title">3. 車道方向大牌設定（並排用）</div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'lo-bg')}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">主地名<input type="text" id="loTitle" value="${esc(cfg.title)}" /></label>
+            <label class="field">英文副標（可留空）<input type="text" id="loSub" value="${esc(cfg.subtitle)}" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">底部箭頭方向<select id="loArrow">${selectOptionsHTML(ARROW_CHOICES, cfg.arrow)}</select></label>
+            <label class="field">箭頭數量 (1~3)<input type="number" id="loCount" min="1" max="3" value="${cfg.arrowCount}" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">路線徽章（選填）<select id="loShCol">${selectOptionsHTML(SHIELD_COLORS, cfg.shieldColor)}</select></label>
+            <label class="field">路線編號<input type="text" id="loShTxt" value="${esc(cfg.shieldText)}" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">黃色交流道頂標
+              <select id="loTabPos">
+                <option value="none" ${cfg.topTabPos === 'none' ? 'selected' : ''}>不顯示</option>
+                <option value="full" ${cfg.topTabPos === 'full' ? 'selected' : ''}>全寬黃頂標</option>
+                <option value="right" ${cfg.topTabPos === 'right' ? 'selected' : ''}>右上角黃頂標</option>
+              </select>
+            </label>
+            <label class="field">頂標文字<input type="text" id="loTabTxt" value="${esc(cfg.topTabText)}" placeholder="240 斗南" /></label>
+          </div>
+        `;
+        el.querySelectorAll('[data-lo-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.loBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#loTitle', v => cfg.title = v);
+        bindInput('#loSub', v => cfg.subtitle = v);
+        bindInput('#loArrow', v => cfg.arrow = v);
+        bindInput('#loCount', v => cfg.arrowCount = Math.max(1, Math.min(3, Number(v) || 1)));
+        bindInput('#loShCol', v => cfg.shieldColor = v);
+        bindInput('#loShTxt', v => cfg.shieldText = v);
+        bindInput('#loTabPos', v => cfg.topTabPos = v);
+        bindInput('#loTabTxt', v => cfg.topTabText = v);
+        return;
+      }
+
+      if (tpl === 'exit_board') {
+        const cfg = state.exitBoard;
+        el.innerHTML = `
+          <div class="section-title">3. 出口牌設定（黃頂標＋EXIT）</div>
+          <div class="field-row single">
+            <label class="field">主牌底色 ${colorPillsHTML(cfg.bg, 'eb-bg')}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">黃底黑框頂標文字<input type="text" id="ebTab" value="${esc(cfg.topTabText)}" placeholder="240 斗南" /></label>
+            <label class="field" style="justify-content:flex-end;">
+              <span class="checkbox-row">
+                <input type="checkbox" id="ebShowTab" ${cfg.showTopTab ? 'checked' : ''} />
+                顯示黃底頂標
+              </span>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">中文主字<input type="text" id="ebTitle" value="${esc(cfg.title)}" /></label>
+            <label class="field">英文副字<input type="text" id="ebSub" value="${esc(cfg.subtitle)}" /></label>
+          </div>
+          <div class="field-row single">
+            <label class="field">底部箭頭方向<select id="ebArrow">${selectOptionsHTML(ARROW_CHOICES, cfg.arrow)}</select></label>
+          </div>
+        `;
+        el.querySelectorAll('[data-eb-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.ebBg; renderDynamicOptions(); updatePreview();
+        }));
+        el.querySelector('#ebShowTab').addEventListener('change', e => { cfg.showTopTab = e.target.checked; updatePreview(); });
+        bindInput('#ebTab', v => cfg.topTabText = v);
+        bindInput('#ebTitle', v => cfg.title = v);
+        bindInput('#ebSub', v => cfg.subtitle = v);
+        bindInput('#ebArrow', v => cfg.arrow = v);
+        return;
+      }
+
+      if (tpl === 'interchange_advance') {
+        const cfg = state.interchange;
+        el.innerHTML = `
+          <div class="section-title">3. 交流道／系統出口預告牌設定</div>
+          <div class="field-row single">
+            <label class="field">主牌底色 ${colorPillsHTML(cfg.bg, 'ic-bg')}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">黃頂標位置
+              <select id="icTabPos">
+                <option value="right" ${cfg.topTabPos === 'right' ? 'selected' : ''}>右上角（標準系統牌）</option>
+                <option value="left" ${cfg.topTabPos === 'left' ? 'selected' : ''}>左上角</option>
+                <option value="full" ${cfg.topTabPos === 'full' ? 'selected' : ''}>全寬頂標</option>
+                <option value="none" ${cfg.topTabPos === 'none' ? 'selected' : ''}>隱藏頂標</option>
+              </select>
+            </label>
+            <label class="field">黃頂標文字<input type="text" id="icTabTxt" value="${esc(cfg.topTabText)}" placeholder="243 雲林系統" /></label>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header">上排：左右方向 ＋ 中央路線盾牌</div>
+            <div class="field-row">
+              <label class="field">左方向中文<input type="text" id="icDLZ" value="${esc(cfg.dirLeftZh)}" placeholder="東" /></label>
+              <label class="field">左方向英文<input type="text" id="icDLE" value="${esc(cfg.dirLeftEn)}" placeholder="EAST" /></label>
+            </div>
+            <div class="field-row">
+              <label class="field">右方向中文<input type="text" id="icDRZ" value="${esc(cfg.dirRightZh)}" placeholder="西" /></label>
+              <label class="field">右方向英文<input type="text" id="icDRE" value="${esc(cfg.dirRightEn)}" placeholder="WEST" /></label>
+            </div>
+            <div class="field-row">
+              <label class="field">中央路線盾牌<select id="icShCol">${selectOptionsHTML(SHIELD_COLORS, cfg.shieldColor)}</select></label>
+              <label class="field">路線編號<input type="text" id="icShTxt" value="${esc(cfg.shieldText)}" placeholder="E1 / A1 / 78" /></label>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header">中排：左右地名（只填左側會自動置中）</div>
+            <div class="field-row">
+              <label class="field">左地名中文<input type="text" id="icDestLZ" value="${esc(cfg.destLeftZh)}" /></label>
+              <label class="field">左地名英文<input type="text" id="icDestLE" value="${esc(cfg.destLeftEn)}" /></label>
+            </div>
+            <div class="field-row">
+              <label class="field">右地名中文<input type="text" id="icDestRZ" value="${esc(cfg.destRightZh)}" /></label>
+              <label class="field">右地名英文<input type="text" id="icDestRE" value="${esc(cfg.destRightEn)}" /></label>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header">下排：出口距離 或 方向箭頭</div>
+            <div class="field-row">
+              <label class="field">下排模式
+                <select id="icBotMode">
+                  <option value="distance" ${cfg.bottomMode === 'distance' ? 'selected' : ''}>出口距離（出口 2 公里）</option>
+                  <option value="arrow" ${cfg.bottomMode === 'arrow' ? 'selected' : ''}>方向箭頭</option>
+                  <option value="none" ${cfg.bottomMode === 'none' ? 'selected' : ''}>不顯示下排</option>
+                </select>
+              </label>
+              ${cfg.bottomMode === 'arrow'
+                ? `<label class="field">箭頭方向<select id="icBotArr">${selectOptionsHTML(ARROW_CHOICES, cfg.bottomArrow)}</select></label>`
+                : `<label class="field">距離大數字<input type="text" id="icDistNum" value="${esc(cfg.distanceNum)}" /></label>`}
+            </div>
+            ${cfg.bottomMode === 'distance' ? `
+              <div class="field-row">
+                <label class="field">左側中文<input type="text" id="icBLZ" value="${esc(cfg.bottomLeftZh)}" /></label>
+                <label class="field">左側英文<input type="text" id="icBLE" value="${esc(cfg.bottomLeftEn)}" /></label>
+              </div>
+              <div class="field-row">
+                <label class="field">右側單位中文<input type="text" id="icBRZ" value="${esc(cfg.bottomRightZh)}" /></label>
+                <label class="field">右側單位英文<input type="text" id="icBRE" value="${esc(cfg.bottomRightEn)}" /></label>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        el.querySelectorAll('[data-ic-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.icBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#icTabPos', v => cfg.topTabPos = v);
+        bindInput('#icTabTxt', v => cfg.topTabText = v);
+        bindInput('#icDLZ', v => cfg.dirLeftZh = v);
+        bindInput('#icDLE', v => cfg.dirLeftEn = v);
+        bindInput('#icDRZ', v => cfg.dirRightZh = v);
+        bindInput('#icDRE', v => cfg.dirRightEn = v);
+        bindInput('#icShCol', v => cfg.shieldColor = v);
+        bindInput('#icShTxt', v => cfg.shieldText = v);
+        bindInput('#icDestLZ', v => cfg.destLeftZh = v);
+        bindInput('#icDestLE', v => cfg.destLeftEn = v);
+        bindInput('#icDestRZ', v => cfg.destRightZh = v);
+        bindInput('#icDestRE', v => cfg.destRightEn = v);
+        el.querySelector('#icBotMode').addEventListener('change', e => {
+          cfg.bottomMode = e.target.value; renderDynamicOptions(); updatePreview();
+        });
+        bindInput('#icDistNum', v => cfg.distanceNum = v);
+        bindInput('#icBotArr', v => cfg.bottomArrow = v);
+        bindInput('#icBLZ', v => cfg.bottomLeftZh = v);
+        bindInput('#icBLE', v => cfg.bottomLeftEn = v);
+        bindInput('#icBRZ', v => cfg.bottomRightZh = v);
+        bindInput('#icBRE', v => cfg.bottomRightEn = v);
+        return;
+      }
+
+      if (tpl === 'highway_exit') {
+        const cfg = state.exit;
+        el.innerHTML = `
+          <div class="section-title">3. 高速匝道／出口牌設定</div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'exit-bg')}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              出口牌型式
+              <select id="exitStyle">
+                <option value="advance" ${cfg.style === 'advance' ? 'selected' : ''}>交流道分叉預告牌（直行＋匝道圖）</option>
+                <option value="ramp" ${cfg.style === 'ramp' ? 'selected' : ''}>匝道口指示牌（大字＋斜向出口箭頭）</option>
+              </select>
+            </label>
+            <label class="field">
+              匝道方向
+              <select id="exitSide">
+                <option value="right" ${cfg.side === 'right' ? 'selected' : ''}>右側出口 (↗)</option>
+                <option value="left" ${cfg.side === 'left' ? 'selected' : ''}>左側出口 (↖)</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">出口地名<input type="text" id="exitTitle" value="${esc(cfg.exitTitle)}" /></label>
+            <label class="field">副標（英文／補充）<input type="text" id="exitSub" value="${esc(cfg.exitSub)}" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">出口編號<input type="text" id="exitNum" value="${esc(cfg.exitNum)}" placeholder="出口 41 / EXIT 12" /></label>
+            <label class="field">距離（預告型顯示）<input type="text" id="exitDist" value="${esc(cfg.distance)}" placeholder="500 m" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">路線徽章顏色<select id="exitShCol">${selectOptionsHTML(SHIELD_COLORS, cfg.shieldColor)}</select></label>
+            <label class="field">路線編號<input type="text" id="exitShTxt" value="${esc(cfg.shieldText)}" /></label>
+          </div>
+        `;
+        el.querySelectorAll('[data-exit-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.exitBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#exitStyle', v => cfg.style = v);
+        bindInput('#exitSide', v => cfg.side = v);
+        bindInput('#exitTitle', v => cfg.exitTitle = v);
+        bindInput('#exitSub', v => cfg.exitSub = v);
+        bindInput('#exitNum', v => cfg.exitNum = v);
+        bindInput('#exitDist', v => cfg.distance = v);
+        bindInput('#exitShCol', v => cfg.shieldColor = v);
+        bindInput('#exitShTxt', v => cfg.shieldText = v);
+        return;
+      }
+
+      if (tpl === 'junction_diagram') {
+        const cfg = state.junction;
+        el.innerHTML = `
+          <div class="section-title">3. 路口分叉圖示牌設定</div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'junc-bg')}</label>
+          </div>
+          <div class="field-row single">
+            <label class="field">
+              路口型態
+              <select id="juncKind">
+                <option value="cross" ${cfg.kind === 'cross' ? 'selected' : ''}>十字路口（直行＋左轉＋右轉）</option>
+                <option value="t_junction" ${cfg.kind === 't_junction' ? 'selected' : ''}>T 字路口（左轉＋右轉）</option>
+                <option value="roundabout" ${cfg.kind === 'roundabout' ? 'selected' : ''}>圓環分叉（上＋左＋右）</option>
+              </select>
+            </label>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header">直行方向（上方）</div>
+            <div class="field-row three">
+              <label class="field">地名<input type="text" id="jTop" value="${esc(cfg.topTitle)}" /></label>
+              <label class="field">徽章<select id="jTopCol">${selectOptionsHTML(SHIELD_COLORS, cfg.topShieldColor)}</select></label>
+              <label class="field">編號<input type="text" id="jTopSh" value="${esc(cfg.topShieldText)}" /></label>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header">左側方向</div>
+            <div class="field-row three">
+              <label class="field">地名<input type="text" id="jLeft" value="${esc(cfg.leftTitle)}" /></label>
+              <label class="field">徽章<select id="jLeftCol">${selectOptionsHTML(SHIELD_COLORS, cfg.leftShieldColor)}</select></label>
+              <label class="field">編號<input type="text" id="jLeftSh" value="${esc(cfg.leftShieldText)}" /></label>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-card-header">右側方向</div>
+            <div class="field-row three">
+              <label class="field">地名<input type="text" id="jRight" value="${esc(cfg.rightTitle)}" /></label>
+              <label class="field">徽章<select id="jRightCol">${selectOptionsHTML(SHIELD_COLORS, cfg.rightShieldColor)}</select></label>
+              <label class="field">編號<input type="text" id="jRightSh" value="${esc(cfg.rightShieldText)}" /></label>
+            </div>
+          </div>
+        `;
+        el.querySelectorAll('[data-junc-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.juncBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#juncKind', v => cfg.kind = v);
+        bindInput('#jTop', v => cfg.topTitle = v);
+        bindInput('#jTopCol', v => cfg.topShieldColor = v);
+        bindInput('#jTopSh', v => cfg.topShieldText = v);
+        bindInput('#jLeft', v => cfg.leftTitle = v);
+        bindInput('#jLeftCol', v => cfg.leftShieldColor = v);
+        bindInput('#jLeftSh', v => cfg.leftShieldText = v);
+        bindInput('#jRight', v => cfg.rightTitle = v);
+        bindInput('#jRightCol', v => cfg.rightShieldColor = v);
+        bindInput('#jRightSh', v => cfg.rightShieldText = v);
+        return;
+      }
+
+      if (tpl === 'direction_arrow') {
+        const cfg = state.dirArrow;
+        el.innerHTML = `
+          <div class="section-title">3. 方向箭頭牌 (G04) 設定</div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'da-bg')}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              箭頭指向
+              <select id="daSide">
+                <option value="right" ${cfg.side === 'right' ? 'selected' : ''}>向右指向 →</option>
+                <option value="left" ${cfg.side === 'left' ? 'selected' : ''}>← 向左指向</option>
+              </select>
+            </label>
+            <label class="field">距離（選填）<input type="text" id="daDist" value="${esc(cfg.distance)}" placeholder="28 km" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">主地名<input type="text" id="daTitle" value="${esc(cfg.title)}" /></label>
+            <label class="field">副標（可留空）<input type="text" id="daSub" value="${esc(cfg.subtitle)}" /></label>
+          </div>
+          <div class="field-row">
+            <label class="field">路線徽章顏色<select id="daShCol">${selectOptionsHTML(SHIELD_COLORS, cfg.shieldColor)}</select></label>
+            <label class="field">路線編號<input type="text" id="daShTxt" value="${esc(cfg.shieldText)}" /></label>
+          </div>
+        `;
+        el.querySelectorAll('[data-da-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.daBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#daSide', v => cfg.side = v);
+        bindInput('#daTitle', v => cfg.title = v);
+        bindInput('#daSub', v => cfg.subtitle = v);
+        bindInput('#daDist', v => cfg.distance = v);
+        bindInput('#daShCol', v => cfg.shieldColor = v);
+        bindInput('#daShTxt', v => cfg.shieldText = v);
+        return;
+      }
+
+      if (tpl === 'confirm_distance') {
+        const cfg = state.confirm;
+        el.innerHTML = `
+          <div class="section-title">
+            <span>3. 里程距離確認牌設定</span>
+            <button class="btn btn-sm btn-primary" id="addConfirmRow">+ 新增一列</button>
+          </div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'cf-bg')}</label>
+          </div>
+          <div class="field-row">
+            <label class="field">頂部路線徽章<select id="cfShCol">${selectOptionsHTML(SHIELD_COLORS, cfg.shieldColor)}</select></label>
+            <label class="field">路線編號<input type="text" id="cfShTxt" value="${esc(cfg.shieldText)}" /></label>
+          </div>
+          ${cfg.rows.map((r, i) => `
+            <div class="item-card" data-ridx="${i}">
+              <div class="field-row" style="align-items:end;grid-template-columns:1fr 90px auto;">
+                <label class="field">地名 #${i + 1}<input type="text" data-r-field="name" value="${esc(r.name)}" /></label>
+                <label class="field">距離<input type="text" data-r-field="dist" value="${esc(r.dist)}" /></label>
+                ${cfg.rows.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-row="${i}">刪</button>` : '<span></span>'}
+              </div>
+            </div>
+          `).join('')}
+        `;
+        el.querySelectorAll('[data-cf-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.cfBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#cfShCol', v => cfg.shieldColor = v);
+        bindInput('#cfShTxt', v => cfg.shieldText = v);
+        el.querySelector('#addConfirmRow').addEventListener('click', () => {
+          if (cfg.rows.length >= 6) return;
+          cfg.rows.push({ name: '目的地', dist: '10 km' });
+          renderDynamicOptions(); updatePreview();
+        });
+        el.querySelectorAll('[data-del-row]').forEach(b => b.addEventListener('click', () => {
+          cfg.rows.splice(Number(b.dataset.delRow), 1); renderDynamicOptions(); updatePreview();
+        }));
+        el.querySelectorAll('[data-ridx]').forEach(card => {
+          const idx = Number(card.dataset.ridx);
+          card.querySelectorAll('[data-r-field]').forEach(inp => {
+            inp.addEventListener('input', () => {
+              cfg.rows[idx][inp.dataset.rField] = inp.value;
+              updatePreview();
+            });
+          });
+        });
+        return;
+      }
+
+      if (tpl === 'built_up_area') {
+        const cfg = state.town;
+        el.innerHTML = `
+          <div class="section-title">3. 城鎮起點／終點牌設定</div>
+          <div class="field-row">
+            <label class="field">城鎮名稱<input type="text" id="townTitle" value="${esc(cfg.title)}" /></label>
+            <label class="field">副標（英文，可留空）<input type="text" id="townSub" value="${esc(cfg.subtitle)}" /></label>
+          </div>
+          <div class="field-row single">
+            <label class="checkbox-row">
+              <input type="checkbox" id="townEnd" ${cfg.isEnd ? 'checked' : ''} />
+              城鎮終點（加上紅色斜線，E08）
+            </label>
+          </div>
+        `;
+        bindInput('#townTitle', v => cfg.title = v);
+        bindInput('#townSub', v => cfg.subtitle = v);
+        el.querySelector('#townEnd').addEventListener('change', e => { cfg.isEnd = e.target.checked; updatePreview(); });
+        return;
+      }
+
+      if (tpl === 'river_sign') {
+        const cfg = state.river;
+        el.innerHTML = `
+          <div class="section-title">3. 河川橋梁名牌設定</div>
+          <div class="field-row">
+            <label class="field">河川／橋梁名稱<input type="text" id="riverTitle" value="${esc(cfg.title)}" /></label>
+            <label class="field">副標（可留空）<input type="text" id="riverSub" value="${esc(cfg.subtitle)}" /></label>
+          </div>
+        `;
+        bindInput('#riverTitle', v => cfg.title = v);
+        bindInput('#riverSub', v => cfg.subtitle = v);
+        return;
+      }
+
+      if (tpl === 'route_shield') {
+        const cfg = state.shield;
+        const shieldBgs = [
+          { key: 'green', label: '高速綠', hex: PAL.green },
+          { key: 'blue', label: '國道藍', hex: PAL.blue },
+          { key: 'red', label: '幹道紅', hex: PAL.red },
+          { key: 'yellow', label: '省道黃', hex: PAL.yellow },
+        ];
+        el.innerHTML = `
+          <div class="section-title">3. 路線編號盾牌設定</div>
+          <div class="field-row single">
+            <label class="field">盾牌底色
+              <div class="color-pills">${shieldBgs.map(c => `
+                <button type="button" class="color-pill ${c.key === cfg.bg ? 'active' : ''}" data-sh-bg="${c.key}">
+                  <span class="swatch" style="background:${c.hex}"></span>${c.label}
+                </button>`).join('')}
+              </div>
+            </label>
+          </div>
+          <div class="field-row single">
+            <label class="field">路線編號<input type="text" id="shieldTxt" value="${esc(cfg.text)}" placeholder="E1 / A1 / 國1 / 台9" /></label>
+          </div>
+        `;
+        el.querySelectorAll('[data-sh-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.shBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#shieldTxt', v => cfg.text = v);
+        return;
+      }
+
+      if (tpl === 'additional_panel') {
+        const cfg = state.panel;
+        const panelBgs = [
+          { key: 'white', label: '白底', hex: PAL.white },
+          { key: 'blue', label: '藍底', hex: PAL.blue },
+          { key: 'yellow', label: '黃底', hex: PAL.yellow },
+        ];
+        el.innerHTML = `
+          <div class="section-title">3. 附加牌 (H00) 設定</div>
+          <div class="field-row single">
+            <label class="field">底色
+              <div class="color-pills">${panelBgs.map(c => `
+                <button type="button" class="color-pill ${c.key === cfg.bg ? 'active' : ''}" data-pn-bg="${c.key}">
+                  <span class="swatch" style="background:${c.hex}"></span>${c.label}
+                </button>`).join('')}
+              </div>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">對齊方式
+              <select id="pnAlign">
+                <option value="top" ${cfg.align === 'top' ? 'selected' : ''}>靠頂對齊（貼合主牌底部）</option>
+                <option value="center" ${cfg.align === 'center' ? 'selected' : ''}>垂直置中</option>
+                <option value="full" ${cfg.align === 'full' ? 'selected' : ''}>滿版填滿整格</option>
+              </select>
+            </label>
+            <label class="field">附加箭頭
+              <select id="pnArrow">
+                <option value="none" ${cfg.arrow === 'none' ? 'selected' : ''}>無箭頭</option>
+                <option value="left" ${cfg.arrow === 'left' ? 'selected' : ''}>← 左側箭頭</option>
+                <option value="right" ${cfg.arrow === 'right' ? 'selected' : ''}>→ 右側箭頭</option>
+                <option value="both" ${cfg.arrow === 'both' ? 'selected' : ''}>← → 左右雙箭頭</option>
+                <option value="up" ${cfg.arrow === 'up' ? 'selected' : ''}>↑ ↑ 作用路段雙上箭頭</option>
+                <option value="down" ${cfg.arrow === 'down' ? 'selected' : ''}>↓ ↓ 雙下箭頭</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">第一行文字<input type="text" id="pnL1" value="${esc(cfg.line1)}" /></label>
+            <label class="field">第二行文字（選填）<input type="text" id="pnL2" value="${esc(cfg.line2)}" /></label>
+          </div>
+        `;
+        el.querySelectorAll('[data-pn-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.pnBg; renderDynamicOptions(); updatePreview();
+        }));
+        bindInput('#pnAlign', v => cfg.align = v);
+        bindInput('#pnArrow', v => cfg.arrow = v);
+        bindInput('#pnL1', v => cfg.line1 = v);
+        bindInput('#pnL2', v => cfg.line2 = v);
+        return;
+      }
+
+      if (tpl === 'blank_base') {
+        const cfg = state.blank;
+        el.innerHTML = `
+          <div class="section-title">3. 空白底板自由填字</div>
+          <div class="field-row single">
+            <label class="field">選擇底板形狀
+              <select id="blankShape">
+                <option value="direction_green" ${cfg.shape === 'direction_green' ? 'selected' : ''}>G00a 高速綠底矩形</option>
+                <option value="direction_blue" ${cfg.shape === 'direction_blue' ? 'selected' : ''}>G00b 一般藍底矩形</option>
+                <option value="direction_white" ${cfg.shape === 'direction_white' ? 'selected' : ''}>G00c 市區白底矩形</option>
+                <option value="direction_yellow" ${cfg.shape === 'direction_yellow' ? 'selected' : ''}>G00d 省道黃底矩形</option>
+                <option value="warning_triangle" ${cfg.shape === 'warning_triangle' ? 'selected' : ''}>A00 警告紅框三角形</option>
+                <option value="warning_diamond" ${cfg.shape === 'warning_diamond' ? 'selected' : ''}>A00b 黃底菱形警告牌</option>
+                <option value="prohibitory_circle" ${cfg.shape === 'prohibitory_circle' ? 'selected' : ''}>C00 禁制紅框圓形</option>
+                <option value="mandatory_circle" ${cfg.shape === 'mandatory_circle' ? 'selected' : ''}>D00 遵行藍底圓形</option>
+                <option value="service_rect" ${cfg.shape === 'service_rect' ? 'selected' : ''}>F00 服務設施藍框白底</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row single">
+            <label class="field">
+              文字內容（可換行）
+              <textarea id="blankLines" rows="3">${esc(cfg.lines)}</textarea>
+            </label>
+          </div>
+        `;
+        bindInput('#blankShape', v => cfg.shape = v);
+        bindInput('#blankLines', v => cfg.lines = v);
+      }
+    }
+
+    function bindInput(selector, setter) {
+      const node = document.querySelector(selector);
+      if (!node) return;
+      node.addEventListener('input', e => { setter(e.target.value); updatePreview(); });
+      node.addEventListener('change', e => { setter(e.target.value); updatePreview(); });
+    }
+
+    // =========================================================================
+    // 8. Quick Presets
+    // =========================================================================
+    function applyPreset(name) {
+      if (name === 'lane_taipei') {
+        state.template = 'lane_overhead';
+        state.tilesW = 2; state.tilesH = 2;
+        state.laneOverhead = {
+          bg: 'green', topTabText: '', topTabPos: 'none', shieldColor: 'none', shieldText: '國1',
+          title: '台北', subtitle: 'Taipei', arrow: 'down', arrowCount: 1,
+        };
+        document.getElementById('fileName').value = '車道大牌_台北_2x2';
+      } else if (name === 'exit_dounan') {
+        state.template = 'exit_board';
+        state.tilesW = 2; state.tilesH = 2;
+        state.exitBoard = {
+          bg: 'green', topTabText: '240 斗南', showTopTab: true,
+          title: '出  口', subtitle: 'EXIT', arrow: 'up_right',
+        };
+        document.getElementById('fileName').value = '240斗南_出口_2x2';
+      } else if (name === 'interchange_yunlin') {
+        state.template = 'interchange_advance';
+        state.tilesW = 3; state.tilesH = 2;
+        state.interchange = {
+          bg: 'green', topTabText: '243 雲林系統', topTabPos: 'right',
+          dirLeftZh: '東', dirLeftEn: 'EAST', dirRightZh: '西', dirRightEn: 'WEST',
+          shieldColor: 'green', shieldText: 'E1',
+          destLeftZh: '古 坑', destLeftEn: 'Gukeng', destRightZh: '土 庫', destRightEn: 'Tuku',
+          bottomMode: 'distance', bottomLeftZh: '出  口', bottomLeftEn: 'EXIT',
+          distanceNum: '2', bottomRightZh: '公  里', bottomRightEn: 'km', bottomArrow: 'up_right',
+        };
+        document.getElementById('fileName').value = '243雲林系統_出口預告_3x2';
+      } else if (name === 'highway_composite_2') {
+        state.template = 'highway_composite';
+        state.tilesW = 3; state.tilesH = 2;
+        state.comp = {
+          bg: 'green', layout: 'rows', showDividers: true,
+          items: [
+            { title: '台北', subtitle: 'Taipei', shieldColor: 'green', shieldText: '國1', arrow: 'up', arrowSide: 'left', distance: '15 km' },
+            { title: '桃園機場', subtitle: 'Taoyuan Airport', shieldColor: 'blue', shieldText: '國2', arrow: 'up_right', arrowSide: 'right', distance: '500 m' },
+          ],
+        };
+        document.getElementById('fileName').value = '高速雙地名複合牌_3x2';
+      } else if (name === 'arrow_green') {
+        state.template = 'direction_arrow';
+        state.tilesW = 2; state.tilesH = 1;
+        state.dirArrow = { bg: 'green', side: 'right', title: '花蓮', subtitle: 'Hualien', distance: '28 km', shieldColor: 'blue', shieldText: '台9' };
+        document.getElementById('fileName').value = '花蓮方向箭頭_2x1';
+      } else if (name === 'confirm_dist') {
+        state.template = 'confirm_distance';
+        state.tilesW = 2; state.tilesH = 2;
+        state.confirm = {
+          bg: 'green', shieldColor: 'green', shieldText: '國1',
+          rows: [{ name: '台中', dist: '42 km' }, { name: '彰化', dist: '58 km' }, { name: '高雄', dist: '215 km' }],
+        };
+        document.getElementById('fileName').value = '里程距離確認牌_2x2';
+      }
+
+      document.getElementById('tilesW').value = state.tilesW;
+      document.getElementById('tilesH').value = state.tilesH;
+      renderTemplateGrid();
+      renderDynamicOptions();
+      updatePreview();
+    }
+
+    // =========================================================================
+    // 9. Wire Global Controls & Download
+    // =========================================================================
+    function downloadCanvas(canvas, filename) {
+      const a = document.createElement('a');
+      a.download = filename.endsWith('.png') ? filename : `${filename}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    function syncFilenameTiles() {
+      const inp = document.getElementById('fileName');
+      if (inp && /_\d+x\d+$/.test(inp.value.trim())) {
+        inp.value = inp.value.trim().replace(/_\d+x\d+$/, `_${state.tilesW}x${state.tilesH}`);
+      }
+    }
+
+    function init() {
+      document.getElementById('tilesW').addEventListener('input', e => {
+        state.tilesW = Math.max(1, Math.min(8, Number(e.target.value) || 1));
+        syncFilenameTiles();
+        updatePreview();
+      });
+      document.getElementById('tilesH').addEventListener('input', e => {
+        state.tilesH = Math.max(1, Math.min(6, Number(e.target.value) || 1));
+        syncFilenameTiles();
+        updatePreview();
+      });
+      document.getElementById('tileSize').addEventListener('change', e => {
+        state.tileSize = Number(e.target.value) || 128;
+        updatePreview();
+      });
+
+      document.querySelectorAll('#tileQuick .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tilesW = Number(btn.dataset.w);
+          state.tilesH = Number(btn.dataset.h);
+          document.getElementById('tilesW').value = state.tilesW;
+          document.getElementById('tilesH').value = state.tilesH;
+          syncFilenameTiles();
+          updatePreview();
+        });
+      });
+
+      document.getElementById('fontScale').addEventListener('input', e => {
+        state.fontScale = Number(e.target.value);
+        document.getElementById('fontScaleVal').textContent = `${state.fontScale}%`;
+        updatePreview();
+      });
+
+      document.getElementById('fontWeight').addEventListener('change', e => {
+        state.fontWeight = e.target.value;
+        updatePreview();
+      });
+
+      document.getElementById('alphaHard').addEventListener('change', e => {
+        state.alphaHard = e.target.checked;
+        updatePreview();
+      });
+
+      document.getElementById('showGrid').addEventListener('change', e => {
+        state.showGrid = e.target.checked;
+        updatePreview();
+      });
+
+      document.querySelectorAll('[data-bg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const stage = document.getElementById('previewStage');
+          stage.className = `preview-stage ${btn.dataset.bg}`;
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      document.getElementById('btnDownloadSign').addEventListener('click', () => {
+        const name = (document.getElementById('fileName').value || 'custom_sign').trim();
+        downloadCanvas(renderFinalCanvas(false), name);
+      });
+
+      document.getElementById('btnDownloadBackplate').addEventListener('click', () => {
+        const name = (document.getElementById('fileName').value || 'custom_sign').trim();
+        downloadCanvas(renderFinalCanvas(true), `${name}_背面鋁板`);
+      });
+
+      renderTemplateGrid();
+      renderDynamicOptions();
+      updatePreview();
+    }
+
+    init();
+  </script>
+</body>
+</html>

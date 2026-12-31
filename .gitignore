@@ -16,3 +16,8 @@ venv/
 
 # Local reference documents
 *.pdf
+
+# Agent memory & task logs
+TODO.md
+MEMORY.md
+LOG.md

@@ -23,6 +23,7 @@
 
 ## 目錄結構
 
+- `index.html`：純前端線上自訂文字路牌編輯器（可直接透過 GitHub Pages 使用，支援自訂 `W×H` 塊 128×128 拼圖格數、高速公路複合牌／門架／匝道出口牌與背面鋁板下載）
 - `generate_signs.py`：主生成腳本（預設輸出 4× 超採樣 PNG；需要向量檔時可加 `--svg`）
 - `extended_symbols.py`：擴充幾何圖騰與特殊版型模組
 - `signs_config.json`：全套 340 張標誌設定、格數（`tiles`）與色票表
