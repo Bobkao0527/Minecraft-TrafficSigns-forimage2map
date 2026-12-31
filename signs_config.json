@@ -1,0 +1,2620 @@
+{
+  "palette": {
+    "red": "#D52B1E",
+    "blue": "#0055A4",
+    "green": "#007A3D",
+    "yellow": "#F5C400",
+    "amber": "#F2A900",
+    "white": "#F5F5F2",
+    "black": "#1A1A1A",
+    "grey_muted": "#7D8287",
+    "back_fill": "#9BA0A6",
+    "back_stroke": "#696E73"
+  },
+  "options": {
+    "size": 128,
+    "supersample": 4,
+    "alpha_threshold": 128,
+    "warning_bg": "white",
+    "prohibitory_bg": "white",
+    "motorway_bg": "green",
+    "additional_align": "top"
+  },
+  "signs": [
+    {
+      "category": "A",
+      "id": "a00_base",
+      "name": "A類標準空白底板",
+      "template": "warning_triangle"
+    },
+    {
+      "category": "A",
+      "id": "a00b_ab_diamond_base",
+      "name": "Ab型黃底菱形警告底板",
+      "template": "warning_diamond_ab"
+    },
+    {
+      "category": "A",
+      "id": "a01a_bend_left",
+      "name": "左急彎",
+      "template": "warning_triangle",
+      "symbol": "bend_left"
+    },
+    {
+      "category": "A",
+      "id": "a01b_bend_right",
+      "name": "右急彎",
+      "template": "warning_triangle",
+      "symbol": "bend_right"
+    },
+    {
+      "category": "A",
+      "id": "a01c_double_bend_left",
+      "name": "連續彎路（先左）",
+      "template": "warning_triangle",
+      "symbol": "double_bend_left"
+    },
+    {
+      "category": "A",
+      "id": "a01d_double_bend_right",
+      "name": "連續彎路（先右）",
+      "template": "warning_triangle",
+      "symbol": "double_bend_right"
+    },
+    {
+      "category": "A",
+      "id": "a02a_steep_descent",
+      "name": "陡降坡10%",
+      "template": "warning_triangle",
+      "symbol": "steep_descent",
+      "text": "10%"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_1",
+      "name": "mc_陡降坡1比1",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "1"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_1_5",
+      "name": "mc_陡降坡1比1.5",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "1.5"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_2",
+      "name": "mc_陡降坡1比2",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "2"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_2_5",
+      "name": "mc_陡降坡1比2.5",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "2.5"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_3",
+      "name": "mc_陡降坡1比3",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "3"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_4",
+      "name": "mc_陡降坡1比4",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "4"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_6",
+      "name": "mc_陡降坡1比6",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "6"
+    },
+    {
+      "category": "A",
+      "id": "a02_mc_descent_8",
+      "name": "mc_陡降坡1比8",
+      "template": "warning_triangle",
+      "symbol": "steep_descent_mc",
+      "text": "8"
+    },
+    {
+      "category": "A",
+      "id": "a03a_steep_ascent",
+      "name": "陡升坡10%",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent",
+      "text": "10%"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_1",
+      "name": "mc_陡升坡1比1",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "1"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_1_5",
+      "name": "mc_陡升坡1比1.5",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "1.5"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_2",
+      "name": "mc_陡升坡1比2",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "2"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_2_5",
+      "name": "mc_陡升坡1比2.5",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "2.5"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_3",
+      "name": "mc_陡升坡1比3",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "3"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_4",
+      "name": "mc_陡升坡1比4",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "4"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_6",
+      "name": "mc_陡升坡1比6",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "6"
+    },
+    {
+      "category": "A",
+      "id": "a03_mc_ascent_8",
+      "name": "mc_陡升坡1比8",
+      "template": "warning_triangle",
+      "symbol": "steep_ascent_mc",
+      "text": "8"
+    },
+    {
+      "category": "A",
+      "id": "a04a_road_narrows",
+      "name": "路面兩側縮減",
+      "template": "warning_triangle",
+      "symbol": "road_narrows"
+    },
+    {
+      "category": "A",
+      "id": "a04b_road_narrows_right",
+      "name": "右側路面縮減",
+      "template": "warning_triangle",
+      "symbol": "road_narrows_right"
+    },
+    {
+      "category": "A",
+      "id": "a04c_road_narrows_left",
+      "name": "左側路面縮減",
+      "template": "warning_triangle",
+      "symbol": "road_narrows_left"
+    },
+    {
+      "category": "A",
+      "id": "a05_swing_bridge",
+      "name": "活動開啟橋",
+      "template": "warning_triangle",
+      "symbol": "swing_bridge"
+    },
+    {
+      "category": "A",
+      "id": "a06_quayside",
+      "name": "碼頭與河岸",
+      "template": "warning_triangle",
+      "symbol": "quayside"
+    },
+    {
+      "category": "A",
+      "id": "a07_uneven_road",
+      "name": "路面不平",
+      "template": "warning_triangle",
+      "symbol": "uneven_road"
+    },
+    {
+      "category": "A",
+      "id": "a07b_speed_bump",
+      "name": "前方減速丘",
+      "template": "warning_triangle",
+      "symbol": "speed_bump"
+    },
+    {
+      "category": "A",
+      "id": "a07c_road_dip",
+      "name": "路面凹陷",
+      "template": "warning_triangle",
+      "symbol": "road_dip"
+    },
+    {
+      "category": "A",
+      "id": "a08_dangerous_shoulder",
+      "name": "路肩危險",
+      "template": "warning_triangle",
+      "symbol": "dangerous_shoulder"
+    },
+    {
+      "category": "A",
+      "id": "a09_slippery_road",
+      "name": "路面濕滑",
+      "template": "warning_triangle",
+      "symbol": "slippery_road"
+    },
+    {
+      "category": "A",
+      "id": "a10_loose_gravel",
+      "name": "碎石飛濺",
+      "template": "warning_triangle",
+      "symbol": "loose_gravel"
+    },
+    {
+      "category": "A",
+      "id": "a11_falling_rocks",
+      "name": "當心落石",
+      "template": "warning_triangle",
+      "symbol": "falling_rocks"
+    },
+    {
+      "category": "A",
+      "id": "a12_pedestrian_crossing",
+      "name": "當心行人",
+      "template": "warning_triangle",
+      "symbol": "pedestrian_warn"
+    },
+    {
+      "category": "A",
+      "id": "a13_children",
+      "name": "當心兒童與學校",
+      "template": "warning_triangle",
+      "symbol": "children_warn"
+    },
+    {
+      "category": "A",
+      "id": "a14_cyclists",
+      "name": "當心自行車",
+      "template": "warning_triangle",
+      "symbol": "cyclists_warn"
+    },
+    {
+      "category": "A",
+      "id": "a15a_domestic_animals",
+      "name": "當心牲畜",
+      "template": "warning_triangle",
+      "symbol": "domestic_animals"
+    },
+    {
+      "category": "A",
+      "id": "a15b_wild_animals",
+      "name": "當心野生動物",
+      "template": "warning_triangle",
+      "symbol": "wild_animals"
+    },
+    {
+      "category": "A",
+      "id": "a16_roadworks",
+      "name": "前方施工",
+      "template": "warning_triangle",
+      "symbol": "roadworks"
+    },
+    {
+      "category": "A",
+      "id": "a17_traffic_signals",
+      "name": "前方號誌",
+      "template": "warning_triangle",
+      "symbol": "traffic_signals"
+    },
+    {
+      "category": "A",
+      "id": "a18_two_way_traffic",
+      "name": "雙向行車",
+      "template": "warning_triangle",
+      "symbol": "two_way"
+    },
+    {
+      "category": "A",
+      "id": "a19_crossroads",
+      "name": "十字路口",
+      "template": "warning_triangle",
+      "symbol": "crossroads"
+    },
+    {
+      "category": "A",
+      "id": "a19b_priority_crossroads",
+      "name": "主支道十字交會",
+      "template": "warning_triangle",
+      "symbol": "priority_crossroads"
+    },
+    {
+      "category": "A",
+      "id": "a19c_priority_side_right",
+      "name": "右側支道匯入",
+      "template": "warning_triangle",
+      "symbol": "priority_side_right"
+    },
+    {
+      "category": "A",
+      "id": "a19d_priority_side_left",
+      "name": "左側支道匯入",
+      "template": "warning_triangle",
+      "symbol": "priority_side_left"
+    },
+    {
+      "category": "A",
+      "id": "a20_y_junction",
+      "name": "Y型岔路",
+      "template": "warning_triangle",
+      "symbol": "y_junction"
+    },
+    {
+      "category": "A",
+      "id": "a21_staggered_junction",
+      "name": "交錯十字路口",
+      "template": "warning_triangle",
+      "symbol": "staggered_junction"
+    },
+    {
+      "category": "A",
+      "id": "a22_roundabout",
+      "name": "前方圓環",
+      "template": "warning_triangle",
+      "symbol": "roundabout_warn"
+    },
+    {
+      "category": "A",
+      "id": "a23_tramway",
+      "name": "當心輕軌電車",
+      "template": "warning_triangle",
+      "symbol": "tramway_warn"
+    },
+    {
+      "category": "A",
+      "id": "a24_low_aircraft",
+      "name": "當心低飛飛機",
+      "template": "warning_triangle",
+      "symbol": "low_aircraft"
+    },
+    {
+      "category": "A",
+      "id": "a24_mc_low_happy_ghast",
+      "name": "mc_當心低飛快樂幽靈",
+      "template": "warning_triangle",
+      "symbol": "mc_happy_ghast_warn"
+    },
+    {
+      "category": "A",
+      "id": "a25_side_winds",
+      "name": "當心強側風",
+      "template": "warning_triangle",
+      "symbol": "side_winds"
+    },
+    {
+      "category": "A",
+      "id": "a26_traffic_queues",
+      "name": "前方易塞車",
+      "template": "warning_triangle",
+      "symbol": "traffic_queues"
+    },
+    {
+      "category": "A",
+      "id": "a27a_level_crossing_barrier",
+      "name": "有柵欄平交道",
+      "template": "warning_triangle",
+      "symbol": "level_crossing_barrier"
+    },
+    {
+      "category": "A",
+      "id": "a27b_level_crossing_train",
+      "name": "無柵欄平交道",
+      "template": "warning_triangle",
+      "symbol": "level_crossing_train"
+    },
+    {
+      "category": "A",
+      "id": "a28a_level_crossing_single",
+      "name": "平交道單軌十字",
+      "template": "level_crossing_single"
+    },
+    {
+      "category": "A",
+      "id": "a28b_level_crossing_multi",
+      "name": "平交道複線十字",
+      "template": "level_crossing_multi"
+    },
+    {
+      "category": "A",
+      "id": "a29a_countdown_300m",
+      "name": "倒數距離300m（三斜條）",
+      "template": "countdown_bar",
+      "tiles": [
+        1,
+        3
+      ],
+      "symbol": "countdown_3"
+    },
+    {
+      "category": "A",
+      "id": "a29b_countdown_200m",
+      "name": "倒數距離200m（雙斜條）",
+      "template": "countdown_bar",
+      "tiles": [
+        1,
+        3
+      ],
+      "symbol": "countdown_2"
+    },
+    {
+      "category": "A",
+      "id": "a29c_countdown_100m",
+      "name": "倒數距離100m（單斜條）",
+      "template": "countdown_bar",
+      "tiles": [
+        1,
+        3
+      ],
+      "symbol": "countdown_1"
+    },
+    {
+      "category": "A",
+      "id": "a30_tunnel",
+      "name": "前方隧道",
+      "template": "warning_triangle",
+      "symbol": "tunnel_warn"
+    },
+    {
+      "category": "A",
+      "id": "a31_ice_snow",
+      "name": "路面結冰積雪",
+      "template": "warning_triangle",
+      "symbol": "ice_snow_warn"
+    },
+    {
+      "category": "A",
+      "id": "a32_other_danger",
+      "name": "其他危險",
+      "template": "warning_triangle",
+      "symbol": "exclamation"
+    },
+    {
+      "category": "B",
+      "id": "b01_give_way",
+      "name": "讓路",
+      "template": "give_way_triangle"
+    },
+    {
+      "category": "B",
+      "id": "b02_stop",
+      "name": "停車再開",
+      "template": "stop_octagon",
+      "text": "STOP"
+    },
+    {
+      "category": "B",
+      "id": "b03_priority_road",
+      "name": "優先道路",
+      "template": "priority_diamond"
+    },
+    {
+      "category": "B",
+      "id": "b04_end_priority_road",
+      "name": "優先道路終止",
+      "template": "priority_diamond",
+      "symbol": "end_priority_slash"
+    },
+    {
+      "category": "B",
+      "id": "b05_priority_oncoming",
+      "name": "對向來車優先",
+      "template": "prohibitory_circle",
+      "symbol": "priority_oncoming"
+    },
+    {
+      "category": "B",
+      "id": "b06_priority_over_oncoming",
+      "name": "本向來車優先",
+      "template": "special_square",
+      "symbol": "priority_over_oncoming"
+    },
+    {
+      "category": "C",
+      "id": "c00_base",
+      "name": "C類標準空白底板",
+      "template": "prohibitory_circle"
+    },
+    {
+      "category": "C",
+      "id": "c01a_no_entry",
+      "name": "禁止進入",
+      "template": "red_circle",
+      "symbol": "no_entry_bar"
+    },
+    {
+      "category": "C",
+      "id": "c02_closed_both_directions",
+      "name": "雙向禁止通行",
+      "template": "prohibitory_circle"
+    },
+    {
+      "category": "C",
+      "id": "c03a_no_cars",
+      "name": "禁止汽車進入",
+      "template": "prohibitory_circle",
+      "symbol": "no_cars"
+    },
+    {
+      "category": "C",
+      "id": "c03b_no_motorcycles",
+      "name": "禁止機車進入",
+      "template": "prohibitory_circle",
+      "symbol": "no_motorcycles"
+    },
+    {
+      "category": "C",
+      "id": "c03c_no_bicycles",
+      "name": "禁止自行車進入",
+      "template": "prohibitory_circle",
+      "symbol": "no_bicycles"
+    },
+    {
+      "category": "C",
+      "id": "c03e_no_trucks",
+      "name": "禁止大貨車進入",
+      "template": "prohibitory_circle",
+      "symbol": "no_trucks"
+    },
+    {
+      "category": "C",
+      "id": "c03g_no_pedestrians",
+      "name": "禁止行人通行",
+      "template": "prohibitory_circle",
+      "symbol": "no_pedestrians"
+    },
+    {
+      "category": "C",
+      "id": "c03h_no_hazmat",
+      "name": "禁止危險物品車輛",
+      "template": "prohibitory_circle",
+      "symbol": "no_hazmat"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_horse",
+      "name": "mc_禁止騎馬進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_horse"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_donkey",
+      "name": "mc_禁止駝貨驢進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_donkey"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_camel",
+      "name": "mc_禁止駱駝進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_camel"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_pig",
+      "name": "mc_禁止騎豬進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_pig"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_llama",
+      "name": "mc_禁止駱馬進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_llama"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_nautilus",
+      "name": "mc_禁止鸚鵡螺進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_nautilus"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_strider",
+      "name": "mc_禁止熾足獸進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_strider"
+    },
+    {
+      "category": "C",
+      "id": "c03_mc_no_happy_ghast",
+      "name": "mc_禁止快樂幽靈進入",
+      "template": "prohibitory_circle",
+      "symbol": "mc_no_happy_ghast"
+    },
+    {
+      "category": "C",
+      "id": "c04a_no_motor_all",
+      "name": "禁止汽機車進入",
+      "template": "prohibitory_circle",
+      "symbol": "no_motor_all"
+    },
+    {
+      "category": "C",
+      "id": "c05_width_limit_2_5m",
+      "name": "限寬2.5m",
+      "template": "prohibitory_circle",
+      "symbol": "width_limit",
+      "text": "2.5m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_1_5m",
+      "name": "限高1.5m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "1.5m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_2_0m",
+      "name": "限高2.0m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "2.0m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_2_5m",
+      "name": "限高2.5m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "2.5m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_3_0m",
+      "name": "限高3.0m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "3.0m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_3_5m",
+      "name": "限高3.5m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "3.5m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_4_0m",
+      "name": "限高4.0m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "4.0m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_4_5m",
+      "name": "限高4.5m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "4.5m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_5_0m",
+      "name": "限高5.0m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "5.0m"
+    },
+    {
+      "category": "C",
+      "id": "c06_height_limit_5_5m",
+      "name": "限高5.5m",
+      "template": "prohibitory_circle",
+      "symbol": "height_limit",
+      "text": "5.5m"
+    },
+    {
+      "category": "C",
+      "id": "c07_weight_limit_10t",
+      "name": "限重10t",
+      "template": "prohibitory_circle",
+      "symbol": "weight_limit",
+      "text": "10t"
+    },
+    {
+      "category": "C",
+      "id": "c07_weight_limit_20t",
+      "name": "限重20t",
+      "template": "prohibitory_circle",
+      "symbol": "weight_limit",
+      "text": "20t"
+    },
+    {
+      "category": "C",
+      "id": "c07_weight_limit_5t",
+      "name": "限重5t",
+      "template": "prohibitory_circle",
+      "symbol": "weight_limit",
+      "text": "5t"
+    },
+    {
+      "category": "C",
+      "id": "c08_axle_weight_2t",
+      "name": "限軸重2t",
+      "template": "prohibitory_circle",
+      "symbol": "axle_weight_limit",
+      "text": "2t"
+    },
+    {
+      "category": "C",
+      "id": "c09_length_limit_10m",
+      "name": "限長10m",
+      "template": "prohibitory_circle",
+      "symbol": "length_limit",
+      "text": "10m"
+    },
+    {
+      "category": "C",
+      "id": "c10_min_distance_70m",
+      "name": "最小車距70m",
+      "template": "prohibitory_circle",
+      "symbol": "min_distance",
+      "text": "70m"
+    },
+    {
+      "category": "C",
+      "id": "c11a_no_left_turn",
+      "name": "禁止左轉",
+      "template": "prohibitory_circle",
+      "symbol": "turn_left_prohibit"
+    },
+    {
+      "category": "C",
+      "id": "c11b_no_right_turn",
+      "name": "禁止右轉",
+      "template": "prohibitory_circle",
+      "symbol": "turn_right_prohibit"
+    },
+    {
+      "category": "C",
+      "id": "c12_no_u_turn",
+      "name": "禁止迴轉",
+      "template": "prohibitory_circle",
+      "symbol": "u_turn_prohibit"
+    },
+    {
+      "category": "C",
+      "id": "c13a_no_overtaking",
+      "name": "禁止超車",
+      "template": "prohibitory_circle",
+      "symbol": "no_overtaking"
+    },
+    {
+      "category": "C",
+      "id": "c13b_no_truck_overtaking",
+      "name": "禁止大貨車超車",
+      "template": "prohibitory_circle",
+      "symbol": "no_truck_overtaking"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_10",
+      "name": "最高速限10",
+      "template": "prohibitory_circle",
+      "text": "10"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_20",
+      "name": "最高速限20",
+      "template": "prohibitory_circle",
+      "text": "20"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_30",
+      "name": "最高速限30",
+      "template": "prohibitory_circle",
+      "text": "30"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_40",
+      "name": "最高速限40",
+      "template": "prohibitory_circle",
+      "text": "40"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_50",
+      "name": "最高速限50",
+      "template": "prohibitory_circle",
+      "text": "50"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_60",
+      "name": "最高速限60",
+      "template": "prohibitory_circle",
+      "text": "60"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_70",
+      "name": "最高速限70",
+      "template": "prohibitory_circle",
+      "text": "70"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_80",
+      "name": "最高速限80",
+      "template": "prohibitory_circle",
+      "text": "80"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_90",
+      "name": "最高速限90",
+      "template": "prohibitory_circle",
+      "text": "90"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_100",
+      "name": "最高速限100",
+      "template": "prohibitory_circle",
+      "text": "100"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_110",
+      "name": "最高速限110",
+      "template": "prohibitory_circle",
+      "text": "110"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_120",
+      "name": "最高速限120",
+      "template": "prohibitory_circle",
+      "text": "120"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_130",
+      "name": "最高速限130",
+      "template": "prohibitory_circle",
+      "text": "130"
+    },
+    {
+      "category": "C",
+      "id": "c14_speed_140",
+      "name": "最高速限140",
+      "template": "prohibitory_circle",
+      "text": "140"
+    },
+    {
+      "category": "C",
+      "id": "c15_no_horn",
+      "name": "禁止鳴笛",
+      "template": "prohibitory_circle",
+      "symbol": "no_horn"
+    },
+    {
+      "category": "C",
+      "id": "c16_toll_customs",
+      "name": "收費站停車檢查",
+      "template": "prohibitory_circle",
+      "symbol": "toll_customs"
+    },
+    {
+      "category": "C",
+      "id": "c17a_end_all_restrictions",
+      "name": "解除所有限制",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_stripes"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_10",
+      "name": "解除最高速限10",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "10"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_20",
+      "name": "解除最高速限20",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "20"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_30",
+      "name": "解除最高速限30",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "30"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_40",
+      "name": "解除最高速限40",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "40"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_50",
+      "name": "解除最高速限50",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "50"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_60",
+      "name": "解除最高速限60",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "60"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_70",
+      "name": "解除最高速限70",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "70"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_80",
+      "name": "解除最高速限80",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "80"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_90",
+      "name": "解除最高速限90",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "90"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_100",
+      "name": "解除最高速限100",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "100"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_110",
+      "name": "解除最高速限110",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "110"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_120",
+      "name": "解除最高速限120",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "120"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_130",
+      "name": "解除最高速限130",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "130"
+    },
+    {
+      "category": "C",
+      "id": "c17b_end_speed_140",
+      "name": "解除最高速限140",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_speed",
+      "text": "140"
+    },
+    {
+      "category": "C",
+      "id": "c17c_end_no_overtaking",
+      "name": "解除禁止超車",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_overtaking"
+    },
+    {
+      "category": "C",
+      "id": "c17d_end_no_truck_overtaking",
+      "name": "解除禁止大貨車超車",
+      "template": "derestriction_circle",
+      "symbol": "derestrict_truck_overtaking"
+    },
+    {
+      "category": "C",
+      "id": "c18_no_parking",
+      "name": "禁止停車",
+      "template": "no_parking_circle",
+      "symbol": "slash_single"
+    },
+    {
+      "category": "C",
+      "id": "c19_no_stopping",
+      "name": "禁止臨時停車",
+      "template": "no_parking_circle",
+      "symbol": "slash_cross"
+    },
+    {
+      "category": "C",
+      "id": "c20a_no_parking_odd",
+      "name": "單日禁止停車",
+      "template": "no_parking_circle",
+      "symbol": "no_parking_odd"
+    },
+    {
+      "category": "C",
+      "id": "c20b_no_parking_even",
+      "name": "雙日禁止停車",
+      "template": "no_parking_circle",
+      "symbol": "no_parking_even"
+    },
+    {
+      "category": "D",
+      "id": "d00_base",
+      "name": "D類標準空白底板",
+      "template": "mandatory_circle"
+    },
+    {
+      "category": "D",
+      "id": "d01a_straight_only",
+      "name": "僅准直行",
+      "template": "mandatory_circle",
+      "symbol": "arrow_up_white"
+    },
+    {
+      "category": "D",
+      "id": "d01b_turn_right_only",
+      "name": "僅准右轉",
+      "template": "mandatory_circle",
+      "symbol": "arrow_right_white"
+    },
+    {
+      "category": "D",
+      "id": "d01c_turn_left_only",
+      "name": "僅准左轉",
+      "template": "mandatory_circle",
+      "symbol": "arrow_left_white"
+    },
+    {
+      "category": "D",
+      "id": "d01d_straight_or_right",
+      "name": "僅准直行或右轉",
+      "template": "mandatory_circle",
+      "symbol": "arrow_straight_right"
+    },
+    {
+      "category": "D",
+      "id": "d01e_straight_or_left",
+      "name": "僅准直行或左轉",
+      "template": "mandatory_circle",
+      "symbol": "arrow_straight_left"
+    },
+    {
+      "category": "D",
+      "id": "d01f_left_or_right",
+      "name": "僅准左轉或右轉",
+      "template": "mandatory_circle",
+      "symbol": "arrow_left_right"
+    },
+    {
+      "category": "D",
+      "id": "d02a_keep_right",
+      "name": "靠右側行駛",
+      "template": "mandatory_circle",
+      "symbol": "arrow_down_right_white"
+    },
+    {
+      "category": "D",
+      "id": "d02b_keep_left",
+      "name": "靠左側行駛",
+      "template": "mandatory_circle",
+      "symbol": "arrow_down_left_white"
+    },
+    {
+      "category": "D",
+      "id": "d02c_pass_either_side",
+      "name": "兩側皆可通行",
+      "template": "mandatory_circle",
+      "symbol": "pass_either_side"
+    },
+    {
+      "category": "D",
+      "id": "d03_roundabout",
+      "name": "圓環遵行方向",
+      "template": "mandatory_circle",
+      "symbol": "roundabout_white"
+    },
+    {
+      "category": "D",
+      "id": "d04_cycle_track",
+      "name": "自行車專用道",
+      "template": "mandatory_circle",
+      "symbol": "cycle_track"
+    },
+    {
+      "category": "D",
+      "id": "d05_footpath",
+      "name": "行人專用道",
+      "template": "mandatory_circle",
+      "symbol": "footpath"
+    },
+    {
+      "category": "D",
+      "id": "d06_bridle_path",
+      "name": "騎馬專用道",
+      "template": "mandatory_circle",
+      "symbol": "bridle_path"
+    },
+    {
+      "category": "D",
+      "id": "d06_mc_donkey_path",
+      "name": "mc_駝貨驢專用道",
+      "template": "mandatory_circle",
+      "symbol": "mc_donkey_path"
+    },
+    {
+      "category": "D",
+      "id": "d06_mc_camel_path",
+      "name": "mc_駱駝專用道",
+      "template": "mandatory_circle",
+      "symbol": "mc_camel_path"
+    },
+    {
+      "category": "D",
+      "id": "d06_mc_pig_path",
+      "name": "mc_騎豬專用道",
+      "template": "mandatory_circle",
+      "symbol": "mc_pig_path"
+    },
+    {
+      "category": "D",
+      "id": "d06_mc_llama_path",
+      "name": "mc_駱馬專用道",
+      "template": "mandatory_circle",
+      "symbol": "mc_llama_path"
+    },
+    {
+      "category": "D",
+      "id": "d06_mc_nautilus_path",
+      "name": "mc_鸚鵡螺專用道",
+      "template": "mandatory_circle",
+      "symbol": "mc_nautilus_path"
+    },
+    {
+      "category": "D",
+      "id": "d06_mc_strider_path",
+      "name": "mc_熾足獸專用道",
+      "template": "mandatory_circle",
+      "symbol": "mc_strider_path"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_10",
+      "name": "最低速限10",
+      "template": "mandatory_circle",
+      "text": "10",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_20",
+      "name": "最低速限20",
+      "template": "mandatory_circle",
+      "text": "20",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_30",
+      "name": "最低速限30",
+      "template": "mandatory_circle",
+      "text": "30",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_40",
+      "name": "最低速限40",
+      "template": "mandatory_circle",
+      "text": "40",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_50",
+      "name": "最低速限50",
+      "template": "mandatory_circle",
+      "text": "50",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_60",
+      "name": "最低速限60",
+      "template": "mandatory_circle",
+      "text": "60",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_70",
+      "name": "最低速限70",
+      "template": "mandatory_circle",
+      "text": "70",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_80",
+      "name": "最低速限80",
+      "template": "mandatory_circle",
+      "text": "80",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_90",
+      "name": "最低速限90",
+      "template": "mandatory_circle",
+      "text": "90",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_100",
+      "name": "最低速限100",
+      "template": "mandatory_circle",
+      "text": "100",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_110",
+      "name": "最低速限110",
+      "template": "mandatory_circle",
+      "text": "110",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_120",
+      "name": "最低速限120",
+      "template": "mandatory_circle",
+      "text": "120",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_130",
+      "name": "最低速限130",
+      "template": "mandatory_circle",
+      "text": "130",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d07_min_speed_140",
+      "name": "最低速限140",
+      "template": "mandatory_circle",
+      "text": "140",
+      "text_color": "white"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_10",
+      "name": "解除最低速限10",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "10"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_20",
+      "name": "解除最低速限20",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "20"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_30",
+      "name": "解除最低速限30",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "30"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_40",
+      "name": "解除最低速限40",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "40"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_50",
+      "name": "解除最低速限50",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "50"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_60",
+      "name": "解除最低速限60",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "60"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_70",
+      "name": "解除最低速限70",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "70"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_80",
+      "name": "解除最低速限80",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "80"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_90",
+      "name": "解除最低速限90",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "90"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_100",
+      "name": "解除最低速限100",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "100"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_110",
+      "name": "解除最低速限110",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "110"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_120",
+      "name": "解除最低速限120",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "120"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_130",
+      "name": "解除最低速限130",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "130"
+    },
+    {
+      "category": "D",
+      "id": "d08_end_min_speed_140",
+      "name": "解除最低速限140",
+      "template": "mandatory_circle",
+      "symbol": "end_min_speed",
+      "text": "140"
+    },
+    {
+      "category": "D",
+      "id": "d09_snow_chains",
+      "name": "必須加裝雪鏈",
+      "template": "mandatory_circle",
+      "symbol": "snow_chains"
+    },
+    {
+      "category": "D",
+      "id": "d10_headlights",
+      "name": "必須開啟頭燈",
+      "template": "mandatory_circle",
+      "symbol": "headlights"
+    },
+    {
+      "category": "E",
+      "id": "e00_base",
+      "name": "E類標準空白底板",
+      "template": "special_square"
+    },
+    {
+      "category": "E",
+      "id": "e01_lanes_2_straight",
+      "name": "雙車道直行配置",
+      "template": "special_square",
+      "symbol": "lanes_2_straight"
+    },
+    {
+      "category": "E",
+      "id": "e02_lane_merge_left",
+      "name": "右側車道匯入縮減",
+      "template": "special_square",
+      "symbol": "lane_merge_left"
+    },
+    {
+      "category": "E",
+      "id": "e03a_one_way_straight",
+      "name": "單行道（直行）",
+      "template": "special_square",
+      "symbol": "one_way_up"
+    },
+    {
+      "category": "E",
+      "id": "e03b_one_way_right",
+      "name": "單行道（向右）",
+      "template": "special_wide",
+      "symbol": "one_way_right"
+    },
+    {
+      "category": "E",
+      "id": "e03c_one_way_left",
+      "name": "單行道（向左）",
+      "template": "special_wide",
+      "symbol": "one_way_left"
+    },
+    {
+      "category": "E",
+      "id": "e04_lane_preselect",
+      "name": "三車道分流預告",
+      "template": "special_square",
+      "symbol": "lane_preselect_3"
+    },
+    {
+      "category": "E",
+      "id": "e05a_motorway",
+      "name": "高速公路起點",
+      "template": "motorway_square",
+      "symbol": "motorway"
+    },
+    {
+      "category": "E",
+      "id": "e05b_end_motorway",
+      "name": "高速公路終點",
+      "template": "motorway_square",
+      "symbol": "motorway_end"
+    },
+    {
+      "category": "E",
+      "id": "e06a_expressway",
+      "name": "汽車專用快速道路",
+      "template": "special_square",
+      "symbol": "expressway_car"
+    },
+    {
+      "category": "E",
+      "id": "e06b_end_expressway",
+      "name": "汽車專用道終點",
+      "template": "special_square",
+      "symbol": "expressway_car_end"
+    },
+    {
+      "category": "E",
+      "id": "e07_built_up_area",
+      "name": "城鎮起點",
+      "template": "built_up_area",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "town_skyline",
+      "text": "CITY"
+    },
+    {
+      "category": "E",
+      "id": "e08_end_built_up_area",
+      "name": "城鎮終點",
+      "template": "built_up_area",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "town_skyline_end",
+      "text": "CITY"
+    },
+    {
+      "category": "E",
+      "id": "e09a_zone_30",
+      "name": "30速限區域",
+      "template": "zone_rect",
+      "symbol": "zone_speed",
+      "text": "30"
+    },
+    {
+      "category": "E",
+      "id": "e09b_end_zone_30",
+      "name": "解除30速限區域",
+      "template": "zone_rect",
+      "symbol": "zone_speed_end",
+      "text": "30"
+    },
+    {
+      "category": "E",
+      "id": "e09c_zone_no_parking",
+      "name": "禁止停車區域",
+      "template": "zone_rect",
+      "symbol": "zone_no_parking"
+    },
+    {
+      "category": "E",
+      "id": "e10_pedestrian_zone",
+      "name": "行人徒步區",
+      "template": "zone_rect",
+      "symbol": "zone_pedestrian"
+    },
+    {
+      "category": "E",
+      "id": "e11a_tunnel",
+      "name": "隧道起點",
+      "template": "special_square",
+      "symbol": "tunnel_e11"
+    },
+    {
+      "category": "E",
+      "id": "e11b_end_tunnel",
+      "name": "隧道終點",
+      "template": "special_square",
+      "symbol": "tunnel_e11_end"
+    },
+    {
+      "category": "E",
+      "id": "e12_pedestrian_crossing",
+      "name": "行人穿越道",
+      "template": "special_square",
+      "symbol": "crosswalk_e12"
+    },
+    {
+      "category": "E",
+      "id": "e13_underground_crossing",
+      "name": "人行地下道",
+      "template": "special_square",
+      "symbol": "underground_crossing"
+    },
+    {
+      "category": "E",
+      "id": "e14_parking",
+      "name": "停車場",
+      "template": "special_square",
+      "text": "P",
+      "text_color": "white",
+      "text_size": 58
+    },
+    {
+      "category": "E",
+      "id": "e15_bus_stop",
+      "name": "公車站",
+      "template": "special_square",
+      "symbol": "bus_stop"
+    },
+    {
+      "category": "E",
+      "id": "e16_tram_stop",
+      "name": "輕軌電車站",
+      "template": "special_square",
+      "symbol": "tram_stop"
+    },
+    {
+      "category": "E",
+      "id": "e17a_living_street",
+      "name": "人車共存生活區",
+      "template": "living_street_2x1",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "living_street"
+    },
+    {
+      "category": "E",
+      "id": "e17b_end_living_street",
+      "name": "人車共存區終點",
+      "template": "living_street_2x1",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "living_street_end"
+    },
+    {
+      "category": "E",
+      "id": "e18_emergency_layby",
+      "name": "緊急避車彎",
+      "template": "special_square",
+      "symbol": "emergency_layby"
+    },
+    {
+      "category": "F",
+      "id": "f00_base",
+      "name": "F類標準空白底板",
+      "template": "service_rect"
+    },
+    {
+      "category": "F",
+      "id": "f01_first_aid",
+      "name": "急救站",
+      "template": "service_rect",
+      "symbol": "first_aid"
+    },
+    {
+      "category": "F",
+      "id": "f02_hospital",
+      "name": "醫院",
+      "template": "special_square",
+      "symbol": "hospital"
+    },
+    {
+      "category": "F",
+      "id": "f03_breakdown_service",
+      "name": "汽車維修廠",
+      "template": "service_rect",
+      "symbol": "breakdown_wrench"
+    },
+    {
+      "category": "F",
+      "id": "f04_fuel_station",
+      "name": "加油站",
+      "template": "service_rect",
+      "symbol": "fuel"
+    },
+    {
+      "category": "F",
+      "id": "f05_hotel",
+      "name": "旅館住宿",
+      "template": "service_rect",
+      "symbol": "hotel_bed"
+    },
+    {
+      "category": "F",
+      "id": "f06_restaurant",
+      "name": "餐廳",
+      "template": "service_rect",
+      "symbol": "restaurant_cutlery"
+    },
+    {
+      "category": "F",
+      "id": "f07_refreshments",
+      "name": "咖啡廳茶點",
+      "template": "service_rect",
+      "symbol": "coffee_cup"
+    },
+    {
+      "category": "F",
+      "id": "f08_ev_charging",
+      "name": "電動車充電站",
+      "template": "service_rect",
+      "symbol": "ev_charging"
+    },
+    {
+      "category": "F",
+      "id": "f09_camping",
+      "name": "露營區",
+      "template": "service_rect",
+      "symbol": "camping_tent"
+    },
+    {
+      "category": "F",
+      "id": "f10_caravan",
+      "name": "露營車營地",
+      "template": "service_rect",
+      "symbol": "caravan"
+    },
+    {
+      "category": "F",
+      "id": "f11_picnic",
+      "name": "野餐休息區",
+      "template": "service_rect",
+      "symbol": "picnic_site"
+    },
+    {
+      "category": "F",
+      "id": "f12_telephone",
+      "name": "緊急公用電話",
+      "template": "service_rect",
+      "symbol": "telephone"
+    },
+    {
+      "category": "F",
+      "id": "f13_information",
+      "name": "旅遊資訊中心",
+      "template": "service_rect",
+      "symbol": "info_i"
+    },
+    {
+      "category": "F",
+      "id": "f14_toilet",
+      "name": "公共廁所",
+      "template": "service_rect",
+      "symbol": "wc_toilet"
+    },
+    {
+      "category": "F",
+      "id": "f15_emergency_exit",
+      "name": "緊急出口",
+      "template": "emergency_green_rect",
+      "symbol": "emergency_exit"
+    },
+    {
+      "category": "F",
+      "id": "f16_fire_extinguisher",
+      "name": "滅火器",
+      "template": "fire_red_rect",
+      "symbol": "fire_extinguisher"
+    },
+    {
+      "category": "F",
+      "id": "f17_airport",
+      "name": "機場",
+      "template": "service_rect",
+      "symbol": "airport_plane"
+    },
+    {
+      "category": "F",
+      "id": "f17_mc_ghast_port",
+      "name": "mc_快樂幽靈起降場",
+      "template": "service_rect",
+      "symbol": "mc_ghast_port"
+    },
+    {
+      "category": "F",
+      "id": "f18_ferry",
+      "name": "渡輪碼頭",
+      "template": "service_rect",
+      "symbol": "ferry_boat"
+    },
+    {
+      "category": "F",
+      "id": "f19_railway_station",
+      "name": "火車站",
+      "template": "service_rect",
+      "symbol": "railway_station"
+    },
+    {
+      "category": "F",
+      "id": "f20_hsr_station",
+      "name": "高鐵站",
+      "template": "service_rect",
+      "symbol": "hsr_station"
+    },
+    {
+      "category": "F",
+      "id": "f21_metro_station",
+      "name": "捷運站",
+      "template": "service_rect",
+      "symbol": "metro_station"
+    },
+    {
+      "category": "F",
+      "id": "f22_cable_car",
+      "name": "纜車站",
+      "template": "service_rect",
+      "symbol": "cable_car"
+    },
+    {
+      "category": "G",
+      "id": "g00a_base_green",
+      "name": "高速方向牌底板（綠）",
+      "template": "direction_rect_wide_green",
+      "tiles": [
+        2,
+        1
+      ]
+    },
+    {
+      "category": "G",
+      "id": "g00b_base_blue",
+      "name": "一般方向牌底板（藍）",
+      "template": "direction_rect_wide_blue",
+      "tiles": [
+        2,
+        1
+      ]
+    },
+    {
+      "category": "G",
+      "id": "g00c_base_white",
+      "name": "市區方向牌底板（白）",
+      "template": "direction_rect_wide_white",
+      "tiles": [
+        2,
+        1
+      ]
+    },
+    {
+      "category": "G",
+      "id": "g00d_base_yellow",
+      "name": "省道改道方向牌底板（黃）",
+      "template": "direction_rect_wide_yellow",
+      "tiles": [
+        2,
+        1
+      ]
+    },
+    {
+      "category": "G",
+      "id": "g01_gantry_highway",
+      "name": "高速門架車道預告牌",
+      "template": "gantry_highway",
+      "tiles": [
+        3,
+        1
+      ],
+      "symbol": "gantry_3lane"
+    },
+    {
+      "category": "G",
+      "id": "g02_exit_advance",
+      "name": "交流道出口預告牌",
+      "template": "gantry_exit_2x1",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "exit_advance_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g03_junction_diagram",
+      "name": "路口方向預告牌",
+      "template": "junction_diagram_2x1",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "junction_diagram_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g04a_arrow_right_green",
+      "name": "高速方向箭頭（綠右）",
+      "template": "direction_arrow_wide_right_green",
+      "tiles": [
+        2,
+        1
+      ],
+      "text": "CITY"
+    },
+    {
+      "category": "G",
+      "id": "g04b_arrow_left_green",
+      "name": "高速方向箭頭（綠左）",
+      "template": "direction_arrow_wide_left_green",
+      "tiles": [
+        2,
+        1
+      ],
+      "text": "CITY"
+    },
+    {
+      "category": "G",
+      "id": "g04c_arrow_right_blue",
+      "name": "一般方向箭頭（藍右）",
+      "template": "direction_arrow_wide_right_blue",
+      "tiles": [
+        2,
+        1
+      ],
+      "text": "TOWN"
+    },
+    {
+      "category": "G",
+      "id": "g04d_arrow_left_blue",
+      "name": "一般方向箭頭（藍左）",
+      "template": "direction_arrow_wide_left_blue",
+      "tiles": [
+        2,
+        1
+      ],
+      "text": "TOWN"
+    },
+    {
+      "category": "G",
+      "id": "g04e_arrow_right_white",
+      "name": "市區方向箭頭（白右）",
+      "template": "direction_arrow_wide_right_white",
+      "tiles": [
+        2,
+        1
+      ],
+      "text": "STATION"
+    },
+    {
+      "category": "G",
+      "id": "g04f_arrow_right_yellow",
+      "name": "省道改道箭頭（黃右）",
+      "template": "direction_arrow_wide_right_yellow",
+      "tiles": [
+        2,
+        1
+      ],
+      "text": "DETOUR"
+    },
+    {
+      "category": "G",
+      "id": "g05_confirm_distance",
+      "name": "里程距離確認牌",
+      "template": "direction_rect_wide_blue",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "confirm_distance_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g06_dir_airport",
+      "name": "機場方向指示",
+      "template": "direction_rect_wide_white",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "dir_airport_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g07_dir_camping",
+      "name": "露營區方向指示",
+      "template": "direction_rect_wide_white",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "dir_camping_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g08_dir_hostel",
+      "name": "旅館方向指示",
+      "template": "direction_rect_wide_white",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "dir_hostel_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g09_dir_detour",
+      "name": "臨時改道方向指示",
+      "template": "direction_rect_wide_yellow",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "dir_detour_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g10_dir_highway",
+      "name": "高速直行方向指示",
+      "template": "direction_rect_wide_green",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "dir_straight_green_2x1"
+    },
+    {
+      "category": "G",
+      "id": "g11_national_speed_limits",
+      "name": "國界速限總覽牌",
+      "template": "national_speed_limits",
+      "tiles": [
+        1,
+        2
+      ],
+      "symbol": "national_speed_limits"
+    },
+    {
+      "category": "G",
+      "id": "g12_river_name",
+      "name": "河川橋梁名牌",
+      "template": "river_sign_2x1",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "river_sign",
+      "text": "RIVER"
+    },
+    {
+      "category": "G",
+      "id": "g13_no_through_road",
+      "name": "無尾巷與此路不通",
+      "template": "special_square",
+      "symbol": "no_through_road"
+    },
+    {
+      "category": "G",
+      "id": "g14_no_through_right",
+      "name": "右側無尾巷",
+      "template": "special_square",
+      "symbol": "no_through_right"
+    },
+    {
+      "category": "G",
+      "id": "g15a_route_shield_green",
+      "name": "高速路線編號牌（綠E1）",
+      "template": "route_shield_green",
+      "text": "E1"
+    },
+    {
+      "category": "G",
+      "id": "g15b_route_shield_blue",
+      "name": "國道路線編號牌（藍A1）",
+      "template": "route_shield_blue",
+      "text": "A1"
+    },
+    {
+      "category": "G",
+      "id": "g15c_route_shield_red",
+      "name": "主幹道編號牌（紅1）",
+      "template": "route_shield_red",
+      "text": "1"
+    },
+    {
+      "category": "G",
+      "id": "g15d_route_shield_yellow",
+      "name": "省道路線編號牌（黃9）",
+      "template": "route_shield_yellow",
+      "text": "9"
+    },
+    {
+      "category": "G",
+      "id": "g16_bus_lane",
+      "name": "公車專用道",
+      "template": "special_square",
+      "symbol": "bus_lane"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_10",
+      "name": "建議車速10",
+      "template": "special_square",
+      "text": "10"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_20",
+      "name": "建議車速20",
+      "template": "special_square",
+      "text": "20"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_30",
+      "name": "建議車速30",
+      "template": "special_square",
+      "text": "30"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_40",
+      "name": "建議車速40",
+      "template": "special_square",
+      "text": "40"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_50",
+      "name": "建議車速50",
+      "template": "special_square",
+      "text": "50"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_60",
+      "name": "建議車速60",
+      "template": "special_square",
+      "text": "60"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_70",
+      "name": "建議車速70",
+      "template": "special_square",
+      "text": "70"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_80",
+      "name": "建議車速80",
+      "template": "special_square",
+      "text": "80"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_90",
+      "name": "建議車速90",
+      "template": "special_square",
+      "text": "90"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_100",
+      "name": "建議車速100",
+      "template": "special_square",
+      "text": "100"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_110",
+      "name": "建議車速110",
+      "template": "special_square",
+      "text": "110"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_120",
+      "name": "建議車速120",
+      "template": "special_square",
+      "text": "120"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_130",
+      "name": "建議車速130",
+      "template": "special_square",
+      "text": "130"
+    },
+    {
+      "category": "G",
+      "id": "g17_advisory_140",
+      "name": "建議車速140",
+      "template": "special_square",
+      "text": "140"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_10",
+      "name": "解除建議車速10",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "10"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_20",
+      "name": "解除建議車速20",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "20"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_30",
+      "name": "解除建議車速30",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "30"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_40",
+      "name": "解除建議車速40",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "40"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_50",
+      "name": "解除建議車速50",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "50"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_60",
+      "name": "解除建議車速60",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "60"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_70",
+      "name": "解除建議車速70",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "70"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_80",
+      "name": "解除建議車速80",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "80"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_90",
+      "name": "解除建議車速90",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "90"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_100",
+      "name": "解除建議車速100",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "100"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_110",
+      "name": "解除建議車速110",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "110"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_120",
+      "name": "解除建議車速120",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "120"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_130",
+      "name": "解除建議車速130",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "130"
+    },
+    {
+      "category": "G",
+      "id": "g18_end_advisory_140",
+      "name": "解除建議車速140",
+      "template": "special_square",
+      "symbol": "end_advisory_speed",
+      "text": "140"
+    },
+    {
+      "category": "G",
+      "id": "g19_mountain_pass",
+      "name": "山區隘口開放",
+      "template": "additional_panel_square",
+      "symbol": "mountain_pass_open"
+    },
+    {
+      "category": "G",
+      "id": "g20a_chevron_right_black",
+      "name": "急彎反光導標（黑底右）",
+      "template": "chevron_square_black",
+      "symbol": "chevron_right"
+    },
+    {
+      "category": "G",
+      "id": "g20b_chevron_left_black",
+      "name": "急彎反光導標（黑底左）",
+      "template": "chevron_square_black",
+      "symbol": "chevron_left"
+    },
+    {
+      "category": "G",
+      "id": "g20c_chevron_right_red",
+      "name": "急彎反光導標（紅底右）",
+      "template": "chevron_square_red",
+      "symbol": "chevron_right"
+    },
+    {
+      "category": "G",
+      "id": "g20d_chevron_double",
+      "name": "丁字路口雙向導標",
+      "template": "chevron_double_black",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "chevron_both"
+    },
+    {
+      "category": "G",
+      "id": "g20e_chevron_right_yellow",
+      "name": "急彎反光導標（黃底右）",
+      "template": "chevron_square_yellow",
+      "symbol": "chevron_right"
+    },
+    {
+      "category": "G",
+      "id": "g20f_chevron_left_yellow",
+      "name": "急彎反光導標（黃底左）",
+      "template": "chevron_square_yellow",
+      "symbol": "chevron_left"
+    },
+    {
+      "category": "G",
+      "id": "g20g_chevron_double_yellow",
+      "name": "丁字路口雙向導標（黃底）",
+      "template": "chevron_double_yellow",
+      "tiles": [
+        2,
+        1
+      ],
+      "symbol": "chevron_both"
+    },
+    {
+      "category": "G",
+      "id": "g21a_exit_countdown_300m",
+      "name": "高速出口倒數300m（三斜條）",
+      "template": "countdown_motorway",
+      "tiles": [
+        1,
+        3
+      ],
+      "symbol": "motorway_countdown_3",
+      "text": "300m"
+    },
+    {
+      "category": "G",
+      "id": "g21b_exit_countdown_200m",
+      "name": "高速出口倒數200m（雙斜條）",
+      "template": "countdown_motorway",
+      "tiles": [
+        1,
+        3
+      ],
+      "symbol": "motorway_countdown_2",
+      "text": "200m"
+    },
+    {
+      "category": "G",
+      "id": "g21c_exit_countdown_100m",
+      "name": "高速出口倒數100m（單斜條）",
+      "template": "countdown_motorway",
+      "tiles": [
+        1,
+        3
+      ],
+      "symbol": "motorway_countdown_1",
+      "text": "100m"
+    },
+    {
+      "category": "H",
+      "id": "h00a_base_white",
+      "name": "白底附加牌底板",
+      "template": "additional_panel"
+    },
+    {
+      "category": "H",
+      "id": "h00b_base_blue",
+      "name": "藍底附加牌底板",
+      "template": "additional_panel_blue"
+    },
+    {
+      "category": "H",
+      "id": "h00c_base_yellow",
+      "name": "黃底附加牌底板",
+      "template": "additional_panel_yellow"
+    },
+    {
+      "category": "H",
+      "id": "h01_dist_100m",
+      "name": "前方100m",
+      "template": "additional_panel",
+      "text": "100 m"
+    },
+    {
+      "category": "H",
+      "id": "h01_dist_200m",
+      "name": "前方200m",
+      "template": "additional_panel",
+      "text": "200 m"
+    },
+    {
+      "category": "H",
+      "id": "h01_dist_500m",
+      "name": "前方500m",
+      "template": "additional_panel",
+      "text": "500 m"
+    },
+    {
+      "category": "H",
+      "id": "h02_length_500m",
+      "name": "作用路段長500m",
+      "template": "additional_panel",
+      "symbol": "length_arrows",
+      "text": "500 m"
+    },
+    {
+      "category": "H",
+      "id": "h03a_arrow_left",
+      "name": "適用方向（左）",
+      "template": "additional_panel",
+      "symbol": "panel_arrow_left"
+    },
+    {
+      "category": "H",
+      "id": "h03b_arrow_right",
+      "name": "適用方向（右）",
+      "template": "additional_panel",
+      "symbol": "panel_arrow_right"
+    },
+    {
+      "category": "H",
+      "id": "h03c_arrow_both",
+      "name": "適用方向（左右雙向）",
+      "template": "additional_panel",
+      "symbol": "panel_arrow_both"
+    },
+    {
+      "category": "H",
+      "id": "h04a_vertical_start",
+      "name": "管制起點（向上箭頭）",
+      "template": "additional_panel_vertical",
+      "symbol": "panel_arrow_up"
+    },
+    {
+      "category": "H",
+      "id": "h04b_vertical_continue",
+      "name": "管制持續（雙向箭頭）",
+      "template": "additional_panel_vertical",
+      "symbol": "panel_arrow_updown"
+    },
+    {
+      "category": "H",
+      "id": "h04c_vertical_end",
+      "name": "管制終點（向下箭頭）",
+      "template": "additional_panel_vertical",
+      "symbol": "panel_arrow_down"
+    },
+    {
+      "category": "H",
+      "id": "h05a_trucks_only",
+      "name": "僅限大貨車",
+      "template": "additional_panel",
+      "symbol": "panel_truck"
+    },
+    {
+      "category": "H",
+      "id": "h05b_cars_only",
+      "name": "僅限小客車",
+      "template": "additional_panel",
+      "symbol": "panel_car"
+    },
+    {
+      "category": "H",
+      "id": "h05c_bicycles_only",
+      "name": "僅限自行車",
+      "template": "additional_panel",
+      "symbol": "panel_bicycle"
+    },
+    {
+      "category": "H",
+      "id": "h06_rain",
+      "name": "雨天適用",
+      "template": "additional_panel",
+      "symbol": "panel_rain"
+    },
+    {
+      "category": "H",
+      "id": "h07_disabled_only",
+      "name": "身心障礙專用",
+      "template": "additional_panel",
+      "symbol": "panel_disabled"
+    },
+    {
+      "category": "H",
+      "id": "h08a_priority_cross_left",
+      "name": "優先道路轉向（十字左彎）",
+      "template": "additional_panel_square",
+      "symbol": "priority_turn_cross_left"
+    },
+    {
+      "category": "H",
+      "id": "h08b_priority_cross_right",
+      "name": "優先道路轉向（十字右彎）",
+      "template": "additional_panel_square",
+      "symbol": "priority_turn_cross_right"
+    },
+    {
+      "category": "H",
+      "id": "h08c_priority_t_left",
+      "name": "優先道路轉向（T字左彎）",
+      "template": "additional_panel_square",
+      "symbol": "priority_turn_t_left"
+    },
+    {
+      "category": "H",
+      "id": "h08d_priority_t_right",
+      "name": "優先道路轉向（T字右彎）",
+      "template": "additional_panel_square",
+      "symbol": "priority_turn_t_right"
+    },
+    {
+      "category": "H",
+      "id": "h09a_ice_snow",
+      "name": "結冰下雪適用",
+      "template": "additional_panel",
+      "symbol": "panel_ice"
+    },
+    {
+      "category": "H",
+      "id": "h09b_time_panel",
+      "name": "管制時段07-19",
+      "template": "additional_panel",
+      "text": "07-19"
+    }
+  ]
+}
