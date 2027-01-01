@@ -460,6 +460,7 @@
       <button class="btn btn-sm" data-preset="exit_dounan">出口牌：240 斗南 (2×2)</button>
       <button class="btn btn-sm" data-preset="interchange_yunlin">系統預告：243 雲林系統 (3×2)</button>
       <button class="btn btn-sm" data-preset="street_central">市區路名：中央大道 (2×1)</button>
+      <button class="btn btn-sm" data-preset="lane_preview_3">車道預告：三車道 (2×1)</button>
       <button class="btn btn-sm" data-preset="highway_composite_2">雙地名複合牌 (3×2)</button>
       <button class="btn btn-sm" data-preset="arrow_green">方向箭頭 (2×1)</button>
       <button class="btn btn-sm" data-preset="confirm_dist">里程確認牌 (2×2)</button>
@@ -624,6 +625,30 @@
       { key: 'none', label: '無箭頭' },
     ];
 
+    const LANE_ARROW_CHOICES = [
+      { key: 'straight', label: '↑ 直行' },
+      { key: 'left', label: '↰ 左轉' },
+      { key: 'right', label: '↱ 右轉' },
+      { key: 'straight_left', label: '↑↰ 直行＋左轉' },
+      { key: 'straight_right', label: '↑↱ 直行＋右轉' },
+      { key: 'left_right', label: '↰↱ 左轉＋右轉' },
+      { key: 'all', label: '↑↰↱ 直行＋左轉＋右轉' },
+      { key: 'uturn_left', label: '↶ 迴轉' },
+      { key: 'straight_uturn', label: '↑↶ 直行＋迴轉' },
+      { key: 'slight_left', label: '↖ 靠左分叉' },
+      { key: 'slight_right', label: '↗ 靠右分叉' },
+      { key: 'merge_left', label: '⤺ 匯入左車道（縮減）' },
+      { key: 'merge_right', label: '⤻ 匯入右車道（縮減）' },
+      { key: 'none', label: '（空白車道）' },
+    ];
+
+    const DIVIDER_CHOICES = [
+      { key: 'dashed', label: '┆ 虛線（可變換車道）' },
+      { key: 'solid', label: '│ 實線（禁止變換車道）' },
+      { key: 'double_solid', label: '║ 雙實線' },
+      { key: 'none', label: '（無分隔線）' },
+    ];
+
     function fgFor(bgKey) {
       return (bgKey === 'white' || bgKey === 'yellow') ? PAL.black : PAL.white;
     }
@@ -636,6 +661,7 @@
       { id: 'exit_board', name: '出口牌 (黃頂標＋EXIT)', sub: '交流道編號＋出口 EXIT＋箭頭', defaultTiles: [2, 2] },
       { id: 'interchange_advance', name: '交流道／系統出口預告', sub: '右上黃頂標＋雙地名＋出口距離', defaultTiles: [3, 2] },
       { id: 'street_name', name: '市區路名牌', sub: '置中路名＋四方向箭頭選配', defaultTiles: [2, 1] },
+      { id: 'lane_preview', name: '車道預告／配置牌', sub: '多車道箭頭＋虛線／實線分隔可調', defaultTiles: [2, 1] },
       { id: 'highway_composite', name: '高速公路複合牌', sub: '多地名＋箭頭＋路線徽章', defaultTiles: [3, 2] },
       { id: 'highway_exit', name: '高速匝道分叉牌', sub: '出口分叉預告 / 匝道口指示', defaultTiles: [2, 1] },
       { id: 'junction_diagram', name: '路口分叉圖示牌', sub: '十字 / T字 / 圓環方向預告', defaultTiles: [2, 2] },
@@ -694,6 +720,14 @@
         arrowDown: true,
         arrowLeft: false,
         arrowRight: false,
+      },
+
+      // 0e) lane_preview (車道預告／車道配置牌：箭頭與分隔線自由可調)
+      lanePreview: {
+        bg: 'blue',
+        outerLines: 'none', // 'none' | 'dashed' | 'solid'
+        lanes: ['left', 'straight', 'right'],
+        dividers: ['dashed', 'dashed'],
       },
 
       // 0c) interchange_advance (右上黃頂標＋方向/盾牌＋雙地名＋出口距離)
@@ -1089,6 +1123,7 @@
       else if (tpl === 'exit_board') renderExitBoard(ctx, W, H);
       else if (tpl === 'interchange_advance') renderInterchangeAdvance(ctx, W, H);
       else if (tpl === 'street_name') renderStreetName(ctx, W, H);
+      else if (tpl === 'lane_preview') renderLanePreview(ctx, W, H);
       else if (tpl === 'highway_composite') renderHighwayComposite(ctx, W, H);
       else if (tpl === 'highway_exit') renderHighwayExit(ctx, W, H);
       else if (tpl === 'junction_diagram') renderJunctionDiagram(ctx, W, H);
@@ -1440,6 +1475,251 @@
         pts = [[cx + h, cy], [cx - h, cy - w], [cx - h, cy + w]];
       }
       fillPoly(ctx, pts, color);
+    }
+
+    function drawLaneDividerLine(ctx, x, y0, y1, style, lineW, color) {
+      if (!style || style === 'none') return;
+      ctx.save();
+      ctx.fillStyle = color;
+      const h = y1 - y0;
+      if (style === 'solid') {
+        ctx.fillRect(x - lineW / 2, y0, lineW, h);
+      } else if (style === 'double_solid') {
+        const w = lineW * 0.82;
+        const offset = lineW * 0.95;
+        ctx.fillRect(x - offset - w / 2, y0, w, h);
+        ctx.fillRect(x + offset - w / 2, y0, w, h);
+      } else if (style === 'dashed') {
+        const dashCount = h >= 110 ? 5 : 4;
+        const dashRatio = 0.56;
+        const seg = h / (dashCount - (1 - dashRatio));
+        const dashLen = seg * dashRatio;
+        for (let i = 0; i < dashCount; i++) {
+          const dy = y0 + i * seg;
+          ctx.fillRect(x - lineW / 2, dy, lineW, Math.min(dashLen, y1 - dy));
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawLaneArrowHead(ctx, tipX, tipY, angleRad, hw, hl, color) {
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      ctx.rotate(angleRad);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-hl, -hw);
+      ctx.lineTo(-hl * 0.78, 0);
+      ctx.lineTo(-hl, hw);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLaneArrow(ctx, cx, cy, slotW, slotH, kind, color) {
+      if (!kind || kind === 'none') return;
+      const ah = Math.min(slotH * 0.78, slotW * 1.35);
+      const aw = Math.min(slotW * 0.78, ah * 0.92);
+      const u = Math.min(aw, ah);
+      const sw = Math.max(2.6, Math.min(u * 0.165, slotH * 0.11));
+      const hw = sw * 1.52;
+      const hl = sw * 2.15;
+
+      const yBot = cy + ah * 0.48;
+      const yTop = cy - ah * 0.48;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = sw;
+      ctx.lineCap = 'butt';
+      ctx.lineJoin = 'round';
+
+      const strokePath = (fn) => {
+        ctx.beginPath();
+        fn();
+        ctx.stroke();
+      };
+
+      if (kind === 'straight') {
+        strokePath(() => {
+          ctx.moveTo(cx, yBot);
+          ctx.lineTo(cx, yTop + hl * 0.72);
+        });
+        drawLaneArrowHead(ctx, cx, yTop, -Math.PI / 2, hw, hl, color);
+      } else if (kind === 'left' || kind === 'right') {
+        const s = kind === 'left' ? -1 : 1;
+        const sx = cx - s * aw * 0.16;
+        const tipX = cx + s * aw * 0.46;
+        // 讓水平箭頭翼最上緣與直行箭頭頂端 yTop 對齊
+        const yArm = yTop + hw;
+        const r = Math.min(aw * 0.34, ah * 0.28, Math.max(2, (yBot - yArm) * 0.65));
+        strokePath(() => {
+          ctx.moveTo(sx, yBot);
+          ctx.lineTo(sx, yArm + r);
+          ctx.quadraticCurveTo(sx, yArm, sx + s * r, yArm);
+          ctx.lineTo(tipX - s * hl * 0.72, yArm);
+        });
+        drawLaneArrowHead(ctx, tipX, yArm, s === 1 ? 0 : Math.PI, hw, hl, color);
+      } else if (kind === 'straight_left' || kind === 'straight_right') {
+        const s = kind === 'straight_left' ? -1 : 1;
+        const sx = cx - s * aw * 0.16;
+        const tipX = cx + s * aw * 0.46;
+        const yArm = cy - ah * 0.02;
+        const r = Math.min(aw * 0.30, ah * 0.24);
+        strokePath(() => {
+          ctx.moveTo(sx, yBot);
+          ctx.lineTo(sx, yTop + hl * 0.72);
+        });
+        drawLaneArrowHead(ctx, sx, yTop, -Math.PI / 2, hw, hl, color);
+        strokePath(() => {
+          ctx.moveTo(sx, yArm + r + ah * 0.12);
+          ctx.lineTo(sx, yArm + r);
+          ctx.quadraticCurveTo(sx, yArm, sx + s * r, yArm);
+          ctx.lineTo(tipX - s * hl * 0.72, yArm);
+        });
+        drawLaneArrowHead(ctx, tipX, yArm, s === 1 ? 0 : Math.PI, hw * 0.94, hl * 0.94, color);
+      } else if (kind === 'left_right') {
+        const tipL = cx - aw * 0.46;
+        const tipR = cx + aw * 0.46;
+        // 讓左右轉箭頭翼最上緣與直行箭頭頂端 yTop 對齊
+        const yArm = yTop + hw * 0.94;
+        const r = Math.min(aw * 0.28, ah * 0.24, Math.max(2, (yBot - yArm) * 0.65));
+        strokePath(() => {
+          ctx.moveTo(cx, yBot);
+          ctx.lineTo(cx, yArm + r);
+          ctx.quadraticCurveTo(cx, yArm, cx - r, yArm);
+          ctx.lineTo(tipL + hl * 0.72, yArm);
+        });
+        strokePath(() => {
+          ctx.moveTo(cx, yArm + r);
+          ctx.quadraticCurveTo(cx, yArm, cx + r, yArm);
+          ctx.lineTo(tipR - hl * 0.72, yArm);
+        });
+        drawLaneArrowHead(ctx, tipL, yArm, Math.PI, hw * 0.94, hl * 0.94, color);
+        drawLaneArrowHead(ctx, tipR, yArm, 0, hw * 0.94, hl * 0.94, color);
+      } else if (kind === 'all') {
+        const tipL = cx - aw * 0.47;
+        const tipR = cx + aw * 0.47;
+        const yArm = cy - ah * 0.02;
+        const r = Math.min(aw * 0.26, ah * 0.22);
+        strokePath(() => {
+          ctx.moveTo(cx, yBot);
+          ctx.lineTo(cx, yTop + hl * 0.72);
+        });
+        drawLaneArrowHead(ctx, cx, yTop, -Math.PI / 2, hw * 0.94, hl * 0.94, color);
+        strokePath(() => {
+          ctx.moveTo(cx, yArm + r);
+          ctx.quadraticCurveTo(cx, yArm, cx - r, yArm);
+          ctx.lineTo(tipL + hl * 0.70, yArm);
+        });
+        strokePath(() => {
+          ctx.moveTo(cx, yArm + r);
+          ctx.quadraticCurveTo(cx, yArm, cx + r, yArm);
+          ctx.lineTo(tipR - hl * 0.70, yArm);
+        });
+        drawLaneArrowHead(ctx, tipL, yArm, Math.PI, hw * 0.90, hl * 0.90, color);
+        drawLaneArrowHead(ctx, tipR, yArm, 0, hw * 0.90, hl * 0.90, color);
+      } else if (kind === 'uturn_left') {
+        const rad = Math.min(aw * 0.25, ah * 0.24);
+        const sx = cx + rad;
+        const lx = cx - rad;
+        // 讓迴轉圓弧最頂端與 yTop 對齊
+        const arcY = yTop + rad + sw / 2;
+        const tipY = cy + ah * 0.22;
+        strokePath(() => {
+          ctx.moveTo(sx, yBot);
+          ctx.lineTo(sx, arcY);
+          ctx.arc(cx, arcY, rad, 0, Math.PI, true);
+          ctx.lineTo(lx, tipY - hl * 0.72);
+        });
+        drawLaneArrowHead(ctx, lx, tipY, Math.PI / 2, hw * 0.94, hl * 0.94, color);
+      } else if (kind === 'straight_uturn') {
+        const rad = Math.min(aw * 0.22, ah * 0.20);
+        const sx = cx + aw * 0.18;
+        const lx = sx - rad * 2;
+        const arcY = cy - ah * 0.04;
+        const tipY = cy + ah * 0.30;
+        strokePath(() => {
+          ctx.moveTo(sx, yBot);
+          ctx.lineTo(sx, yTop + hl * 0.72);
+        });
+        drawLaneArrowHead(ctx, sx, yTop, -Math.PI / 2, hw * 0.94, hl * 0.94, color);
+        strokePath(() => {
+          ctx.moveTo(sx, arcY + rad * 0.4);
+          ctx.lineTo(sx, arcY);
+          ctx.arc(sx - rad, arcY, rad, 0, Math.PI, true);
+          ctx.lineTo(lx, tipY - hl * 0.70);
+        });
+        drawLaneArrowHead(ctx, lx, tipY, Math.PI / 2, hw * 0.88, hl * 0.88, color);
+      } else if (kind === 'slight_left' || kind === 'slight_right') {
+        const s = kind === 'slight_left' ? -1 : 1;
+        const sx = cx - s * aw * 0.12;
+        const yBend = cy + ah * 0.06;
+        const tipX = cx + s * aw * 0.36;
+        const tipY = yTop;
+        const ang = Math.atan2(tipY - yBend, tipX - sx);
+        strokePath(() => {
+          ctx.moveTo(sx, yBot);
+          ctx.lineTo(sx, yBend);
+          ctx.lineTo(tipX - Math.cos(ang) * hl * 0.72, tipY - Math.sin(ang) * hl * 0.72);
+        });
+        drawLaneArrowHead(ctx, tipX, tipY, ang, hw, hl, color);
+      } else if (kind === 'merge_left' || kind === 'merge_right') {
+        const s = kind === 'merge_left' ? -1 : 1;
+        const sx = cx - s * aw * 0.22;
+        const tipX = cx + s * aw * 0.30;
+        const tipY = yTop;
+        const c1x = sx;
+        const c1y = cy - ah * 0.02;
+        const c2x = cx + s * aw * 0.06;
+        const c2y = tipY + ah * 0.24;
+        const ang = Math.atan2(tipY - c2y, tipX - c2x);
+        strokePath(() => {
+          ctx.moveTo(sx, yBot);
+          ctx.lineTo(sx, cy + ah * 0.22);
+          ctx.bezierCurveTo(c1x, c1y, c2x, c2y, tipX - Math.cos(ang) * hl * 0.70, tipY - Math.sin(ang) * hl * 0.70);
+        });
+        drawLaneArrowHead(ctx, tipX, tipY, ang, hw, hl, color);
+      }
+      ctx.restore();
+    }
+
+    function renderLanePreview(ctx, W, H) {
+      const cfg = state.lanePreview;
+      const inner = drawRectBoard(ctx, W, H, cfg.bg, 2.5, 4.0);
+      const { x: ix, y: iy, w: iw, h: ih, fg } = inner;
+
+      const lanes = (cfg.lanes && cfg.lanes.length > 0) ? cfg.lanes : ['straight'];
+      const n = lanes.length;
+      const padX = Math.max(6, iw * 0.045);
+      const padY = Math.max(6, ih * 0.09);
+      const usableW = iw - padX * 2;
+      const usableH = ih - padY * 2;
+      const slotW = usableW / n;
+      const divLineW = Math.max(1.8, Math.min(iw, ih) * 0.024);
+      const y0 = iy + padY * 0.75;
+      const y1 = iy + ih - padY * 0.75;
+
+      // 左右外側邊線（可選：無 / 虛線 / 實線）
+      if (cfg.outerLines && cfg.outerLines !== 'none') {
+        drawLaneDividerLine(ctx, ix + padX, y0, y1, cfg.outerLines, divLineW, fg);
+        drawLaneDividerLine(ctx, ix + iw - padX, y0, y1, cfg.outerLines, divLineW, fg);
+      }
+
+      // 車道間分隔線
+      for (let i = 0; i < n - 1; i++) {
+        const divStyle = (cfg.dividers && cfg.dividers[i]) ? cfg.dividers[i] : 'dashed';
+        const dx = ix + padX + slotW * (i + 1);
+        drawLaneDividerLine(ctx, dx, y0, y1, divStyle, divLineW, fg);
+      }
+
+      // 各車道箭頭
+      for (let i = 0; i < n; i++) {
+        const cx = ix + padX + slotW * (i + 0.5);
+        const cy = iy + ih * 0.5;
+        drawLaneArrow(ctx, cx, cy, slotW, usableH, lanes[i], fg);
+      }
     }
 
     function renderStreetName(ctx, W, H) {
@@ -2306,6 +2586,99 @@
       const el = document.getElementById('dynamicOptions');
       const tpl = state.template;
 
+      if (tpl === 'lane_preview') {
+        const cfg = state.lanePreview;
+        while (cfg.dividers.length < cfg.lanes.length - 1) cfg.dividers.push('dashed');
+        if (cfg.dividers.length > Math.max(0, cfg.lanes.length - 1)) cfg.dividers.length = Math.max(0, cfg.lanes.length - 1);
+
+        const lanesHtml = cfg.lanes.map((arrowKey, idx) => `
+          <div class="item-card">
+            <div class="item-card-header">
+              <span>第 ${idx + 1} 車道（由左至右）</span>
+              ${cfg.lanes.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" data-lp-del="${idx}">刪除</button>` : ''}
+            </div>
+            <div class="field-row single">
+              <label class="field">箭頭方向<select data-lp-lane="${idx}">${selectOptionsHTML(LANE_ARROW_CHOICES, arrowKey)}</select></label>
+            </div>
+          </div>
+          ${idx < cfg.lanes.length - 1 ? `
+            <div class="field-row single" style="margin:-2px 0 6px; padding:0 6px;">
+              <label class="field">車道 ${idx + 1}｜${idx + 2} 分隔線
+                <select data-lp-div="${idx}">${selectOptionsHTML(DIVIDER_CHOICES, cfg.dividers[idx] || 'dashed')}</select>
+              </label>
+            </div>
+          ` : ''}
+        `).join('');
+
+        el.innerHTML = `
+          <div class="section-title">3. 車道預告／配置牌設定</div>
+          <div class="field-row single">
+            <label class="field">牌面底色 ${colorPillsHTML(cfg.bg, 'lp-bg', BG_CHOICES)}</label>
+          </div>
+          <div class="field-row single">
+            <label class="field">左右外側邊線
+              <select id="lpOuter">
+                <option value="none" ${cfg.outerLines === 'none' ? 'selected' : ''}>無（台灣輔1／維也納標準）</option>
+                <option value="dashed" ${cfg.outerLines === 'dashed' ? 'selected' : ''}>虛線</option>
+                <option value="solid" ${cfg.outerLines === 'solid' ? 'selected' : ''}>實線（日本 327-7 風格）</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row single">
+            <div class="field">
+              分隔線快速套用
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" class="btn btn-sm" id="lpAllDashed">全部虛線</button>
+                <button type="button" class="btn btn-sm" id="lpAllSolid">全部實線</button>
+                <button type="button" class="btn btn-sm" id="lpAllNone">全部隱藏</button>
+              </div>
+            </div>
+          </div>
+          <div class="list-header" style="display:flex; align-items:center; justify-content:space-between; margin:8px 0 6px;">
+            <span style="font-size:12px; color:var(--muted);">車道數量：${cfg.lanes.length} 車道（1～6）</span>
+            <button type="button" class="btn btn-sm" id="lpAddLane" ${cfg.lanes.length >= 6 ? 'disabled' : ''}>＋ 新增車道</button>
+          </div>
+          ${lanesHtml}
+        `;
+
+        el.querySelectorAll('[data-lp-bg]').forEach(b => b.addEventListener('click', () => {
+          cfg.bg = b.dataset.lpBg; renderDynamicOptions(); updatePreview(); }));
+        bindInput('#lpOuter', v => { cfg.outerLines = v; });
+        const setAllDiv = (style) => {
+          cfg.dividers = cfg.dividers.map(() => style);
+          renderDynamicOptions(); updatePreview();
+        };
+        el.querySelector('#lpAllDashed')?.addEventListener('click', () => setAllDiv('dashed'));
+        el.querySelector('#lpAllSolid')?.addEventListener('click', () => setAllDiv('solid'));
+        el.querySelector('#lpAllNone')?.addEventListener('click', () => setAllDiv('none'));
+        el.querySelector('#lpAddLane')?.addEventListener('click', () => {
+          if (cfg.lanes.length < 6) {
+            cfg.lanes.push('straight');
+            cfg.dividers.push('dashed');
+            renderDynamicOptions(); updatePreview();
+          }
+        });
+        el.querySelectorAll('[data-lp-lane]').forEach(sel => sel.addEventListener('change', (e) => {
+          const i = Number(sel.dataset.lpLane);
+          cfg.lanes[i] = e.target.value;
+          updatePreview();
+        }));
+        el.querySelectorAll('[data-lp-div]').forEach(sel => sel.addEventListener('change', (e) => {
+          const i = Number(sel.dataset.lpDiv);
+          cfg.dividers[i] = e.target.value;
+          updatePreview();
+        }));
+        el.querySelectorAll('[data-lp-del]').forEach(btn => btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.lpDel);
+          if (cfg.lanes.length > 1) {
+            cfg.lanes.splice(i, 1);
+            cfg.dividers.splice(Math.min(i, cfg.dividers.length - 1), 1);
+            renderDynamicOptions(); updatePreview();
+          }
+        }));
+        return;
+      }
+
       if (tpl === 'street_name') {
         const cfg = state.street;
         el.innerHTML = `
@@ -3034,6 +3407,16 @@
           arrowRight: false,
         };
         document.getElementById('fileName').value = '市區路名_中央大道_2x1';
+      } else if (name === 'lane_preview_3') {
+        state.template = 'lane_preview';
+        state.tilesW = 2; state.tilesH = 1;
+        state.lanePreview = {
+          bg: 'blue',
+          outerLines: 'none',
+          lanes: ['left', 'straight', 'right'],
+          dividers: ['dashed', 'dashed'],
+        };
+        document.getElementById('fileName').value = '車道預告_三車道_2x1';
       } else if (name === 'highway_composite_2') {
         state.template = 'highway_composite';
         state.tilesW = 3; state.tilesH = 2;
